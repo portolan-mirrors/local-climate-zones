@@ -75,9 +75,13 @@ def palette_vrt(src: Path, colours: dict[int, str], out: Path) -> Path:
         for v in range(256)
         for r, g, b in [styles.rgb(colours.get(v, "#000000"))])
     xml = out.read_text()
-    xml = re.sub(r"<ColorInterp>.*?</ColorInterp>", "", xml)
-    xml = xml.replace('band="1">', f'band="1"><ColorInterp>Palette</ColorInterp>'
-                      f"<ColorTable>{entries}</ColorTable>", 1)
+    xml = re.sub(r"<ColorInterp>.*?</ColorInterp>|<ColorTable>.*?</ColorTable>", "", xml,
+                 flags=re.S)
+    xml, n = re.subn(r'(<VRTRasterBand[^>]*band="1"[^>]*>)',
+                     rf"\1<ColorInterp>Palette</ColorInterp><ColorTable>{entries}</ColorTable>",
+                     xml, count=1)
+    if n != 1:
+        raise SystemExit(f"{out.name}: no band 1 in the VRT to give a colour table")
     out.write_text(xml)
     return out
 
