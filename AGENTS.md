@@ -41,7 +41,8 @@ The authors publish three plain GeoTIFFs on Zenodo (record 8419340, 12 GB).
 This mirror hosts its own copies: one lossless COG per raster, a Web
 Mercator visual COG per raster for web maps, a zoom 6 RGBA overview, a
 Parquet class table, and the authors' readme and figure byte for byte, 24 GB
-as uploaded on 2026-12-25 (`tools/upload_data.py` dry run prints the current size).
+as uploaded on 2026-12-25 (`tools/upload_data.py --force` without `--confirm`
+is a dry run that prints the total).
 
 ### Edit the generator, not its output
 
