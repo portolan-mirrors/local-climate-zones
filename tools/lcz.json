@@ -1,0 +1,230 @@
+{
+ "record": {
+  "id": "8419340",
+  "doi": "10.5281/zenodo.8419340",
+  "concept_doi": "10.5281/zenodo.6364594",
+  "version": "3.0.0",
+  "version_label": "v3",
+  "nominal_year": 2018
+ },
+ "paper": {
+  "doi": "10.5194/essd-14-3835-2022",
+  "citation": "Demuzere, M., Kittner, J., Martilli, A., Mills, G., Moede, C., Stewart, I. D., van Vliet, J., and Bechtel, B.: A global map of local climate zones to support earth system modelling and urban-scale environmental science, Earth Syst. Sci. Data, 14, 3835-3873, https://doi.org/10.5194/essd-14-3835-2022, 2022."
+ },
+ "typology": {
+  "doi": "10.1175/BAMS-D-11-00019.1",
+  "citation": "Stewart, I. D., and Oke, T. R.: Local Climate Zones for Urban Temperature Studies, Bull. Amer. Meteor. Soc., 93, 1879-1900, https://doi.org/10.1175/BAMS-D-11-00019.1, 2012."
+ },
+ "rasters": [
+  {
+   "key": "lcz_filter",
+   "file": "lcz_filter_v3.tif",
+   "kind": "class",
+   "default": true,
+   "title": "Local Climate Zones, filtered (recommended)",
+   "about": "The recommended global LCZ map: the LCZ class of each 100 m cell after the morphological Gaussian filter of Demuzere et al. (2020)."
+  },
+  {
+   "key": "lcz",
+   "file": "lcz_v3.tif",
+   "kind": "class",
+   "default": false,
+   "title": "Local Climate Zones, raw",
+   "about": "The raw LCZ map, before the morphological Gaussian filter: the modal class of the 50 LCZ models per cell."
+  },
+  {
+   "key": "probability",
+   "file": "lcz_probability_v3.tif",
+   "kind": "probability",
+   "default": false,
+   "title": "LCZ class probability (%)",
+   "about": "How often the modal LCZ class of the raw map was chosen per cell, in percent of the 50 LCZ models (60 means 30 of 50)."
+  }
+ ],
+ "extras": [
+  {
+   "key": "readme",
+   "file": "readme.txt",
+   "type": "text/plain",
+   "title": "The authors' readme.txt"
+  },
+  {
+   "key": "preview",
+   "file": "00_global_map_of_LCZs.png",
+   "type": "image/png",
+   "title": "The authors' global map figure"
+  }
+ ],
+ "classes": [
+  {
+   "value": 1,
+   "lcz": "1",
+   "name": "compact-highrise",
+   "title": "Compact highrise",
+   "group": "built",
+   "description": "Dense mix of tall buildings, tens of storeys; few or no trees; mostly paved.",
+   "color": "#8c0000",
+   "readme_color": "#910613"
+  },
+  {
+   "value": 2,
+   "lcz": "2",
+   "name": "compact-midrise",
+   "title": "Compact midrise",
+   "group": "built",
+   "description": "Dense mix of midrise buildings, 3 to 9 storeys; few or no trees; mostly paved.",
+   "color": "#d10000",
+   "readme_color": "#d9081c"
+  },
+  {
+   "value": 3,
+   "lcz": "3",
+   "name": "compact-lowrise",
+   "title": "Compact lowrise",
+   "group": "built",
+   "description": "Dense mix of low-rise buildings, 1 to 3 storeys; few or no trees; mostly paved.",
+   "color": "#ff0000",
+   "readme_color": "#ff0a22"
+  },
+  {
+   "value": 4,
+   "lcz": "4",
+   "name": "open-highrise",
+   "title": "Open highrise",
+   "group": "built",
+   "description": "Open arrangement of tall buildings; abundant pervious cover such as low plants and scattered trees.",
+   "color": "#bf4d00",
+   "readme_color": "#c54f1e"
+  },
+  {
+   "value": 5,
+   "lcz": "5",
+   "name": "open-midrise",
+   "title": "Open midrise",
+   "group": "built",
+   "description": "Open arrangement of midrise buildings; abundant pervious cover.",
+   "color": "#ff6600",
+   "readme_color": "#ff6628"
+  },
+  {
+   "value": 6,
+   "lcz": "6",
+   "name": "open-lowrise",
+   "title": "Open lowrise",
+   "group": "built",
+   "description": "Open arrangement of low-rise buildings; abundant pervious cover.",
+   "color": "#ff9955",
+   "readme_color": "#ff985e"
+  },
+  {
+   "value": 7,
+   "lcz": "7",
+   "name": "lightweight-lowrise",
+   "title": "Lightweight low-rise",
+   "group": "built",
+   "description": "Dense mix of single-storey buildings of lightweight materials; few or no trees; hard-packed ground.",
+   "color": "#faee05",
+   "readme_color": "#fded3f"
+  },
+  {
+   "value": 8,
+   "lcz": "8",
+   "name": "large-lowrise",
+   "title": "Large lowrise",
+   "group": "built",
+   "description": "Open arrangement of large low-rise buildings, 1 to 3 storeys; few or no trees; mostly paved.",
+   "color": "#bcbcbc",
+   "readme_color": "#bbbbbb"
+  },
+  {
+   "value": 9,
+   "lcz": "9",
+   "name": "sparsely-built",
+   "title": "Sparsely built",
+   "group": "built",
+   "description": "Sparse small or medium buildings in a natural setting; abundant pervious cover.",
+   "color": "#ffccaa",
+   "readme_color": "#ffcbab"
+  },
+  {
+   "value": 10,
+   "lcz": "10",
+   "name": "heavy-industry",
+   "title": "Heavy industry",
+   "group": "built",
+   "description": "Low-rise and midrise industrial structures such as towers, tanks and stacks; few or no trees; paved or hard-packed.",
+   "color": "#555555",
+   "readme_color": "#565656"
+  },
+  {
+   "value": 11,
+   "lcz": "A",
+   "name": "dense-trees",
+   "title": "Dense trees",
+   "group": "natural",
+   "description": "Heavily wooded landscape of deciduous or evergreen trees.",
+   "color": "#006a00",
+   "readme_color": "#006a18"
+  },
+  {
+   "value": 12,
+   "lcz": "B",
+   "name": "scattered-trees",
+   "title": "Scattered trees",
+   "group": "natural",
+   "description": "Lightly wooded landscape of trees with low plants between them.",
+   "color": "#00aa00",
+   "readme_color": "#00a926"
+  },
+  {
+   "value": 13,
+   "lcz": "C",
+   "name": "bush-scrub",
+   "title": "Bush, scrub",
+   "group": "natural",
+   "description": "Open arrangement of bushes, shrubs and short woody trees.",
+   "color": "#648525",
+   "readme_color": "#628432"
+  },
+  {
+   "value": 14,
+   "lcz": "D",
+   "name": "low-plants",
+   "title": "Low plants",
+   "group": "natural",
+   "description": "Featureless landscape of grass or herbaceous plants or crops.",
+   "color": "#b9db79",
+   "readme_color": "#b5da7f"
+  },
+  {
+   "value": 15,
+   "lcz": "E",
+   "name": "bare-rock-or-paved",
+   "title": "Bare rock or paved",
+   "group": "natural",
+   "description": "Featureless landscape of rock or paved cover.",
+   "color": "#000000",
+   "readme_color": "#000000"
+  },
+  {
+   "value": 16,
+   "lcz": "F",
+   "name": "bare-soil-or-sand",
+   "title": "Bare soil or sand",
+   "group": "natural",
+   "description": "Featureless landscape of soil or sand cover.",
+   "color": "#fbf7ae",
+   "readme_color": "#fcf7b1"
+  },
+  {
+   "value": 17,
+   "lcz": "G",
+   "name": "water",
+   "title": "Water",
+   "group": "natural",
+   "description": "Large, open water bodies such as seas and lakes, or small ones such as rivers and ponds.",
+   "color": "#6a6aff",
+   "readme_color": "#656bfa"
+  }
+ ]
+}

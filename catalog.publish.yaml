@@ -1,0 +1,26 @@
+# What publishes, and where.
+#
+# Everything under publish_dir is synced 1:1 to write_prefix. CI writes
+# straight to the Source Cooperative bucket with the org's OIDC role
+# (.github/workflows/publish.yml). Local publishing goes through the
+# data.source.coop gateway with source-coop CLI credentials:
+# `tools/publish.py --via-proxy`, which rewrites this prefix for the gateway.
+
+# The S3 URI uploads are written to.
+write_prefix: s3://us-west-2.opendata.source.coop/portolan-mirrors/local-climate-zones
+
+# The public base URL that serves write_prefix. Every href in the catalog is
+# built from this.
+public_base: https://data.source.coop/portolan-mirrors/local-climate-zones
+
+region: us-west-2
+
+# The directory that IS the published catalog, synced 1:1 to write_prefix.
+# Nothing outside it is ever uploaded.
+publish_dir: catalog
+
+# The COGs, visuals, overview and copies of the authors' readme and figure
+# that tools/convert.py and tools/make_visuals.py write, laid out as
+# published. Read by tools/upload_data.py only; it lives outside the
+# repository.
+data_dir: ../local-climate-zones-work/data
