@@ -789,7 +789,7 @@ acknowledged. Cite the paper: {b.citation} The data: {b.data_citation}
 
 `tools/convert.py` downloads each file from the [Zenodo record]({b.record_url}) one request at
 a time, checks it against the MD5 Zenodo lists, writes a COG with `gdal_translate -of COG`
-(DEFLATE, 512 px tiles), and checks that every 1,024-row stripe of the COG equals the
+(DEFLATE, 512 px tiles), and checks that every {b.rasters['lcz_filter']['stripe_rows']}-row stripe of the COG equals the
 source's. `tools/make_visuals.py` writes the visuals, the overview and the thumbnail.
 Tracking issue: [portolan-data#56]({ISSUE}).
 """

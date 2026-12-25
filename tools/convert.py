@@ -12,7 +12,7 @@ For each raster in ``tools/lcz.json`` it:
    Byte cells, DEFLATE, 512 px tiles, internal overviews (mode for the class
    maps, average for the probability), the colour table kept, band statistics
    embedded;
-3. proves the conversion lossless: every 1,024-row stripe of the COG equals
+3. proves the conversion lossless: every 512-row stripe of the COG equals
    the source's, read in parallel, and the same pass counts the cells of each
    value;
 4. for the class maps, writes ``classes.parquet`` (one row per LCZ class: code,
@@ -54,7 +54,11 @@ from publish import load_config  # noqa: E402
 
 STATE_FILE = ROOT / "work" / "state" / "state.json"
 ITEM_DIR = f"lcz/{zenodo.item_id()}"
-STRIPE = 1024
+STRIPE = 512
+# Each comparison worker holds two 512-row stripes (about 200 MB each), their
+# equality mask and a 256 MB GDAL cache: about 1 GB. 16 workers at 1,024 rows
+# were killed by a 40 GB memory limit.
+VERIFY_WORKERS = min(int(os.environ.get("LCZ_WORKERS", "16")), 12)
 WORKERS = int(os.environ.get("LCZ_WORKERS", "16"))
 
 
@@ -161,7 +165,7 @@ def verify(src: Path, cog: Path) -> list[int]:
     jobs = [(str(src), str(cog), r, min(STRIPE, h - r)) for r in range(0, h, STRIPE)]
     counts = np.zeros(256, np.int64)
     bad = []
-    with ProcessPoolExecutor(WORKERS) as pool:
+    with ProcessPoolExecutor(VERIFY_WORKERS) as pool:
         for row, same, c in pool.map(_stripe, jobs):
             counts += np.array(c, np.int64)
             if not same:
@@ -257,7 +261,7 @@ def convert_one(spec: dict, rec: dict, src_dir: Path, out_dir: Path) -> dict:
     tmp.replace(out)
     return {"key": spec["key"], "file": name, "source": up,
             "cog": {"path": f"{ITEM_DIR}/{name}", "size": size, "md5": md5, "header": h},
-            "counts": counts, "converted": now()}
+            "counts": counts, "stripe_rows": STRIPE, "converted": now()}
 
 
 def copy_extra(spec: dict, rec: dict, src_dir: Path, out_dir: Path) -> dict:

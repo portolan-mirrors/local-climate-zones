@@ -37,7 +37,9 @@ permissions:
 
 # Its own group: a queued sync must never displace a pending publish run
 # (GitHub keeps one pending run per group). The detect job writes only
-# sync/check.json, which publish.yml never uploads.
+# sync/check.json, which publish.yml never uploads. The verify job may
+# overlap a publish, so its comparison retries for 40 minutes, longer than
+# a publish run takes, before drift counts as a failure.
 concurrency:
   group: catalog-sync
   cancel-in-progress: false
@@ -64,7 +66,7 @@ jobs:
           python tools/build_catalog.py --from-published
           drift=$(git status --porcelain --untracked-files=all -- catalog/)
           if [ -n "$drift" ]; then echo "$drift"; exit 1; fi
-          python tools/compare_published.py
+          python tools/compare_published.py --retry-minutes 40
 
       - name: Run the documented queries against the publication
         run: python tests/test_doc_queries.py
