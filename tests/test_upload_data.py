@@ -212,6 +212,46 @@ with tempfile.TemporaryDirectory() as tmp:
         "the guard names the sentinel it found",
     )
 
+# The published state stands in for the md5 metadata the gateway drops.
+import json  # noqa: E402
+import urllib.error  # noqa: E402
+import urllib.request  # noqa: E402
+
+
+class _Resp(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+_state = {"rasters": {"lcz": {"cog": {"path": "lcz/lcz-v3/lcz_v3.tif", "md5": "a" * 32}}},
+          "visuals": {"lcz": {"path": "lcz/lcz-v3/visual-lcz.tif", "md5": "b" * 32}},
+          "extras": {"readme": {"copy": {"path": "lcz/lcz-v3/readme.txt", "md5": "c" * 32}}},
+          "overview": {"path": "lcz/overview.tif", "md5": "d" * 32}}
+_real_urlopen = urllib.request.urlopen
+urllib.request.urlopen = lambda url, timeout: _Resp(json.dumps(_state).encode())
+try:
+    got = upload_data.published_md5s({"public_base": "https://example.org/x"}, "acct/x")
+finally:
+    urllib.request.urlopen = _real_urlopen
+check(got == {"acct/x/lcz/lcz-v3/lcz_v3.tif": "a" * 32, "acct/x/lcz/lcz-v3/visual-lcz.tif": "b" * 32,
+              "acct/x/lcz/lcz-v3/readme.txt": "c" * 32, "acct/x/lcz/overview.tif": "d" * 32},
+      f"published_md5s maps every recorded file to its key, got {got}")
+
+
+def _missing(url, timeout):
+    raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+
+
+urllib.request.urlopen = _missing
+try:
+    check(upload_data.published_md5s({"public_base": "https://example.org/x"}, "x") == {},
+          "no published state means no recorded MD5s")
+finally:
+    urllib.request.urlopen = _real_urlopen
+
 if errors:
     print("\n".join(f"error  {e}" for e in errors))
     raise SystemExit(1)

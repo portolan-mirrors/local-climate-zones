@@ -25,8 +25,11 @@ never deletes.
 
 Change detection is publish.py's: a single-part object compares on its MD5
 ETag, a multipart one on the ``md5`` metadata every upload records (one HEAD
-each), and an object without that metadata counts as changed. ``--force``
-re-uploads everything without listing.
+each). The data.source.coop gateway drops that metadata, so a multipart
+object without it is compared with the MD5 the published state
+(``sync/state.json``, uploaded only after a successful data upload) records
+for its path; with neither, it counts as changed. ``--force`` re-uploads
+everything without listing.
 """
 from __future__ import annotations
 
@@ -69,6 +72,26 @@ PUBLISHABLE_SUFFIXES = {
     ".tiff",
     ".laz",
 }
+
+
+def published_md5s(config: dict[str, str], prefix: str) -> dict[str, str]:
+    """{object key: MD5} for every hosted file the published state records,
+    or {} when there is no published state yet."""
+    import json
+    import urllib.error
+    import urllib.request
+    url = f"{config['public_base'].rstrip('/')}/sync/state.json"
+    try:
+        state = json.loads(urllib.request.urlopen(url, timeout=120).read())
+    except urllib.error.HTTPError as exc:
+        if exc.code in (403, 404):
+            return {}
+        raise
+    records = [r["cog"] for r in state.get("rasters", {}).values()]
+    records += list(state.get("visuals", {}).values())
+    records += [e["copy"] for e in state.get("extras", {}).values()]
+    records += [state[k] for k in ("overview", "classes_parquet") if state.get(k)]
+    return {f"{prefix}/{r['path']}" if prefix else r["path"]: r["md5"] for r in records}
 
 
 def data_root(config: dict[str, str], root: Path = ROOT) -> Path:
@@ -169,6 +192,9 @@ def main() -> int:
 
     index = {} if args.force else remote_index(bucket, prefix, config)
     multipart = {} if args.force else remote_md5s(uploads, index, config)
+    if not args.force:
+        published = published_md5s(config, prefix)
+        multipart = {**{k: v for k, v in published.items() if k in index}, **multipart}
     changed = [u for u in uploads
                if args.force or not is_unchanged(u, index, multipart.get(u.key))]
 
