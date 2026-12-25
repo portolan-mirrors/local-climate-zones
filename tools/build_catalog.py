@@ -236,7 +236,9 @@ class Build:
         self.updated = max(r["converted"] for r in self.rasters.values())
         self.header = self.rasters["lcz_filter"]["cog"]["header"]
         w, s, e, n = self.header["bounds"]
-        self.bbox = [round(w, 6), round(s, 6), round(e, 6), round(n, 6)]
+        # The grid's east edge is 180.000823: clamp the WGS84 bbox to 180.
+        self.bbox = [round(max(w, -180), 6), round(max(s, -90), 6), round(min(e, 180), 6),
+                     round(min(n, 90), 6)]
         self.doi_url = f"https://doi.org/{self.defn['record']['doi']}"
         self.concept_url = f"https://doi.org/{self.defn['record']['concept_doi']}"
         self.paper_url = f"https://doi.org/{self.defn['paper']['doi']}"
@@ -403,7 +405,7 @@ def item_for(b: Build) -> dict:
             "proj:code": "EPSG:4326",
             "proj:shape": h["shape"],
             "proj:transform": h["transform"],
-            "proj:bbox": b.bbox,
+            "proj:bbox": [round(v, 6) for v in h["bounds"]],
             "license": "CC-BY-4.0",
             "renders": renders(b),
         },
@@ -507,6 +509,8 @@ def overview_asset(b: Build) -> dict:
         "proj:transform": ov["transform"],
         "proj:bbox": ov["proj_bbox"],
         "raster:spatial_resolution": round(ov["transform"][0], 6),
+        "start_datetime": b.start,
+        "end_datetime": b.end,
         "bands": [{"name": n, "data_type": "uint8"} for n in ("red", "green", "blue", "alpha")],
         "lcz:legend": legend(b),
     }
@@ -563,10 +567,8 @@ def collection_for(b: Build, thumb: Path) -> dict:
             {"name": "Bochum Urban Climate Lab, Ruhr University Bochum",
              "roles": ["producer", "licensor"], "url": LAB,
              "description": ("Matthias Demuzere, Benjamin Bechtel and co-authors produced the "
-                             "map (Demuzere et al., 2022) and publish it on Zenodo under "
-                             "CC BY 4.0.")},
-            {"name": "Zenodo", "roles": ["host"], "url": b.record_url,
-             "description": f"Hosts the authors' files, record {b.rec['id']} ({b.doi_url})."},
+                             "map (Demuzere et al., 2022) and publish it on Zenodo, record "
+                             f"{b.rec['id']} ({b.doi_url}), under CC BY 4.0.")},
             {"name": "Portolan Mirrors", "roles": ["host", "processor"], "url": HOSTING,
              "email": CONTACT,
              "description": ("Converts the GeoTIFFs to COGs and hosts them with Web Mercator "
@@ -618,7 +620,7 @@ def class_table(b: Build) -> str:
     for c in b.defn["classes"]:
         v = c["value"]
         rows.append(f"| {v} | {c['lcz']} | {c['title']} | `{c['color']}` | "
-                    f"{100 * f[v] / tf:.2f}% | {100 * r[v] / tr:.2f}% |")
+                    f"{100 * f[v] / tf:.3f}% | {100 * r[v] / tr:.3f}% |")
     return "\n".join(rows)
 
 
@@ -690,8 +692,8 @@ LIMITATIONS = [
     "- The map is the product of crowd-sourced training areas and random forest models, and "
     "the readme says it \"will naturally contain some errors\". The paper reports overall "
     "accuracy scores above 70 % for all its OA metrics from bootstrap cross-validation, about "
-    "95 % for built versus natural, and class-wise F1 scores for the built zones between "
-    "50 % (LCZ 1, compact high-rise) and 78 % (LCZ 6, open low-rise); LCZ 1, 4, 5, 7 and 10 "
+    "95 % for built versus natural, and class-wise scores for the built zones from "
+    "50 % (LCZ 1, compact high-rise) to 78 % (LCZ 6, open low-rise); LCZ 1, 4, 5, 7 and 10 "
     "are the least accurate. These figures describe the paper's version 1; the record gives "
     "no separate accuracy for version 3.",
     "- The paper notes that the cross-validation checks only the consistency of the training "
@@ -702,17 +704,28 @@ LIMITATIONS = [
     "matters.",
     "- The map is \"representative for the nominal year of 2018\" (readme). Version 3 changed "
     "the canopy height input for remote areas such as islands; version 2 added Iceland.",
+    "- Open water is mostly no data (0): the sea is masked, and large inland waters are a mix "
+    "of no data and LCZ G (water). In the Caspian Sea the source shows rectangular blocks of "
+    "each, visible on the overview.",
     "- The colour table in the GeoTIFFs (used here) differs from the hex codes in the authors' "
     "readme table, which the readme calls the official scheme and says is embedded (for "
     "example LCZ 1 is `#8c0000` in the file and `#910613` in the readme). This catalog keeps "
-    "the file's colours, which are also those of the LCZ Generator and the Earth Engine copy.",
+    "the file's colours; the readme's are in `tools/lcz.json` (`readme_color`) in the source "
+    "repository.",
 ]
+
+
+def lat(v: float) -> str:
+    return f"{abs(v):.0f} {'S' if v < 0 else 'N'}"
+
+
+def lon(v: float) -> str:
+    return f"{abs(v):.0f} {'W' if v < 0 else 'E'}"
 
 
 def extent_limitation(b: Build) -> str:
     w, s, e, n = b.bbox
-    return (f"- The grid covers {w:.0f} to {e:.0f} degrees longitude and {s:.0f} to {n:.0f} "
-            f"degrees latitude. Not mapped: longitudes 180 W to {-w:.0f} W (Tonga, Samoa, the "
+    return (f"- The grid covers {lon(w)} to {lon(e)} and {lat(s)} to {lat(n)}. Not mapped: longitudes 180 W to {-w:.0f} W (Tonga, Samoa, the "
             "Chatham Islands, eastern Chukotka and the central Aleutians), Antarctica, and land "
             f"north of {n:.0f} N.")
 
@@ -726,8 +739,8 @@ def collection_readme(b: Build) -> str:
 A Local Climate Zone (LCZ) is a type of urban or rural landscape with a typical mix of
 buildings, paving, vegetation and materials, and so a typical local climate (Stewart and Oke,
 2012, [{b.defn['typology']['doi']}](https://doi.org/{b.defn['typology']['doi']})). This map by
-Demuzere et al. ([2022]({b.paper_url})) assigns every land cell between {b.bbox[1]:.0f} and
-{b.bbox[3]:.0f} degrees latitude (see the limitations for gaps), at {b.resolution:.6f} degrees
+Demuzere et al. ([2022]({b.paper_url})) assigns every land cell between {lat(b.bbox[1])} and
+{lat(b.bbox[3])} (see the limitations for gaps), at {b.resolution:.6f} degrees
 (about 100 m), to one of the 17 zones: ten built (LCZ 1 to 10) and
 seven natural (LCZ A to G, stored as 11 to 17). Each zone comes with generic urban canopy
 parameters, which is what makes the map useful for urban heat studies and to set up climate
