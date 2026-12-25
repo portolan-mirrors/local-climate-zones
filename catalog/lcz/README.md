@@ -119,8 +119,9 @@ The same hrefs are in the item JSON (https://data.source.coop/portolan-mirrors/l
   one snapshot for the nominal year 2018.
 - Uncertainty as data: `probability` gives, per cell, the share of the 50 models that chose
   the raw class. Its mean is 82.2%
-  over mapped cells. Mask cells below a threshold that suits the use before you rely on the
-  least accurate classes (LCZ 1, 4, 5, 7 and 10, below).
+  over mapped cells. It scores the raw map: mask `lcz` by a threshold that suits the use
+  before you rely on the least accurate classes (LCZ 1, 4, 5, 7 and 10, below); with
+  `lcz_filter`, the value applies only where both maps give the same class.
 
 ## Known limitations
 

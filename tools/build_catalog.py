@@ -801,8 +801,9 @@ The three values at one point, and the class name:
   one snapshot for the nominal year {b.year}.
 - Uncertainty as data: `probability` gives, per cell, the share of the 50 models that chose
   the raw class. Its mean is {b.rasters['probability']['cog']['header']['statistics']['STATISTICS_MEAN']:.1f}%
-  over mapped cells. Mask cells below a threshold that suits the use before you rely on the
-  least accurate classes (LCZ 1, 4, 5, 7 and 10, below).
+  over mapped cells. It scores the raw map: mask `lcz` by a threshold that suits the use
+  before you rely on the least accurate classes (LCZ 1, 4, 5, 7 and 10, below); with
+  `lcz_filter`, the value applies only where both maps give the same class.
 
 ## Known limitations
 
