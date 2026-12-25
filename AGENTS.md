@@ -81,8 +81,11 @@ override the profile.
 
 Order matters: data, then catalog, then state. `tools/publish.py` runs
 `tools/preflight.py` first and never deletes. This repository does not use
-`portolan push`. Both upload scripts compare a multipart object on the `md5`
-metadata every upload records; an object without it is uploaded again.
+`portolan push`. Both upload scripts record each file's MD5 as `md5` object
+metadata, but the data.source.coop gateway drops it. `tools/upload_data.py`
+then compares a same-size multipart object with the MD5 the published
+`sync/state.json` records for its path; `tools/publish.py` (small catalog
+files, single-part) uses the ETag. An object with neither is uploaded again.
 
 ### Rebuilding (a new Zenodo version)
 

@@ -45,6 +45,7 @@ from publish import (  # noqa: E402
     aws_session,
     content_type_for,
     is_publishable,
+    is_multipart,
     is_unchanged,
     load_config,
     remote_index,
@@ -92,6 +93,25 @@ def published_md5s(config: dict[str, str], prefix: str) -> dict[str, str]:
     records += [e["copy"] for e in state.get("extras", {}).values()]
     records += [state[k] for k in ("overview", "classes_parquet") if state.get(k)]
     return {f"{prefix}/{r['path']}" if prefix else r["path"]: r["md5"] for r in records}
+
+
+def changed_uploads(uploads: list[Upload], index: dict[str, tuple[int, str]],
+                    config: dict[str, str], prefix: str) -> list[Upload]:
+    """The uploads whose object is missing or differs.
+
+    A multipart object compares on its recorded ``md5`` metadata; where the
+    gateway dropped it, on the published state's MD5 for the path. The state
+    is fetched only when some same-size multipart object lacks the metadata,
+    so an offline dry run (empty index) still lists every file; a failed fetch
+    when it is needed raises rather than re-uploading everything.
+    """
+    multipart = remote_md5s(uploads, index, config)
+    needs_state = [u.key for u in uploads if u.key in index and is_multipart(index[u.key][1])
+                   and index[u.key][0] == u.local.stat().st_size and u.key not in multipart]
+    if needs_state:
+        published = published_md5s(config, prefix)
+        multipart.update({k: published[k] for k in needs_state if k in published})
+    return [u for u in uploads if not is_unchanged(u, index, multipart.get(u.key))]
 
 
 def data_root(config: dict[str, str], root: Path = ROOT) -> Path:
@@ -190,13 +210,11 @@ def main() -> int:
         print(f"nothing under {base}/ to upload", file=sys.stderr)
         return 1
 
-    index = {} if args.force else remote_index(bucket, prefix, config)
-    multipart = {} if args.force else remote_md5s(uploads, index, config)
-    if not args.force:
-        published = published_md5s(config, prefix)
-        multipart = {**{k: v for k, v in published.items() if k in index}, **multipart}
-    changed = [u for u in uploads
-               if args.force or not is_unchanged(u, index, multipart.get(u.key))]
+    if args.force:
+        changed = uploads
+    else:
+        index = remote_index(bucket, prefix, config)
+        changed = changed_uploads(uploads, index, config, prefix)
 
     print(f"data_dir:    {base}/")
     print(f"target:      s3://{bucket}/{prefix}")

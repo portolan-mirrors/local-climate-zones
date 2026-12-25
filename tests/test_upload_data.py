@@ -252,6 +252,36 @@ try:
 finally:
     urllib.request.urlopen = _real_urlopen
 
+# changed_uploads: the state decides only where the metadata is missing, and
+# the metadata wins where both exist.
+with tempfile.TemporaryDirectory() as tmp:
+    f = Path(tmp) / "a.tif"
+    f.write_bytes(b"0123456789")
+    import publish  # noqa: E402
+    local = publish.md5(f)
+    up = upload_data.Upload(f, "acct/x/a.tif", "image/tiff")
+    index = {"acct/x/a.tif": (10, '"abc-3"')}
+    real = (upload_data.remote_md5s, upload_data.published_md5s)
+    calls = []
+
+    def run(meta, state):
+        upload_data.remote_md5s = lambda u, i, c: dict(meta)
+        upload_data.published_md5s = lambda c, p: calls.append(1) or dict(state)
+        return upload_data.changed_uploads([up], index, {}, "acct/x")
+
+    try:
+        check(run({}, {"acct/x/a.tif": local}) == [], "a matching state MD5 skips the upload")
+        check(run({}, {"acct/x/a.tif": "0" * 32}) == [up], "a differing state MD5 uploads")
+        check(run({}, {}) == [up], "no metadata and no state uploads")
+        calls.clear()
+        check(run({"acct/x/a.tif": local}, {"acct/x/a.tif": "0" * 32}) == [] and not calls,
+              "object metadata wins, and the state is not fetched")
+        calls.clear()
+        check(upload_data.changed_uploads([up], {}, {}, "acct/x") == [up] and not calls,
+              "an empty index (offline) lists the file without fetching the state")
+    finally:
+        upload_data.remote_md5s, upload_data.published_md5s = real
+
 if errors:
     print("\n".join(f"error  {e}" for e in errors))
     raise SystemExit(1)
