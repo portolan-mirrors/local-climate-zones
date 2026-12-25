@@ -1,0 +1,84 @@
+{
+  "type": "Catalog",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+  ],
+  "id": "local-climate-zones",
+  "title": "Global map of Local Climate Zones",
+  "description": "The global 100 m map of Local Climate Zones by Demuzere et al. (2022), version 3.0.0, from the Bochum Urban Climate Lab at Ruhr University Bochum: 17 zones of urban form and land cover, for urban climate research and climate models. This mirror copies the authors' GeoTIFFs from Zenodo to Cloud Optimized GeoTIFFs on Source Cooperative. See the [agent guide](AGENTS.md).",
+  "updated": "2026-12-25T15:31:07Z",
+  "links": [
+    {
+      "rel": "root",
+      "href": "./catalog.json",
+      "type": "application/json",
+      "title": "Global map of Local Climate Zones"
+    },
+    {
+      "rel": "self",
+      "href": "https://data.source.coop/portolan-mirrors/local-climate-zones/catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Agent guide"
+    },
+    {
+      "rel": "child",
+      "href": "./lcz/collection.json",
+      "type": "application/json",
+      "title": "Global Local Climate Zones, 100 m (v3)"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by/4.0/",
+      "type": "text/html",
+      "title": "Creative Commons Attribution 4.0 International"
+    },
+    {
+      "rel": "via",
+      "href": "https://zenodo.org/records/8419340",
+      "type": "text/html",
+      "title": "Zenodo record 8419340"
+    },
+    {
+      "rel": "icon",
+      "href": "./_assets/logo.png",
+      "type": "image/png",
+      "title": "Portolan Mirrors logo (the host's)"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/local-climate-zones/catalog.json",
+      "type": "text/html",
+      "title": "Open in the data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/local-climate-zones",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/local-climate-zones/issues",
+      "type": "text/html",
+      "title": "Report a problem"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/local-climate-zones",
+      "type": "text/html",
+      "title": "Hosting repository on Source Cooperative"
+    }
+  ]
+}

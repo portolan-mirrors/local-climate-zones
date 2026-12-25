@@ -1,0 +1,67 @@
+{
+  "version": 8,
+  "name": "LCZ class probability (%)",
+  "metadata": {
+    "portolan:description": "LCZ class probability (%), on a viridis ramp from 0 % (purple) to 100 % (yellow), from the item's Web Mercator visual COG: its internal overviews at small scales and its zoom 10 cells (about 100 m) when zoomed in. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+    "portolan:legend": [
+      {
+        "value": 0,
+        "label": "0 %",
+        "color": "#440154"
+      },
+      {
+        "value": 25,
+        "label": "25 %",
+        "color": "#3b528b"
+      },
+      {
+        "value": 50,
+        "label": "50 %",
+        "color": "#21918c"
+      },
+      {
+        "value": 75,
+        "label": "75 %",
+        "color": "#5ec962"
+      },
+      {
+        "value": 100,
+        "label": "100 %",
+        "color": "#fde725"
+      }
+    ]
+  },
+  "sources": {
+    "basemap": {
+      "type": "raster",
+      "tileSize": 256,
+      "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+      "tiles": [
+        "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      ]
+    },
+    "lcz": {
+      "type": "raster",
+      "tileSize": 256,
+      "maxzoom": 10,
+      "url": "cog://https://data.source.coop/portolan-mirrors/local-climate-zones/lcz/lcz-v3/visual-probability.tif",
+      "attribution": "Demuzere et al. (2022), CC BY 4.0"
+    }
+  },
+  "layers": [
+    {
+      "id": "basemap",
+      "type": "raster",
+      "source": "basemap"
+    },
+    {
+      "id": "lcz",
+      "type": "raster",
+      "source": "lcz",
+      "paint": {
+        "raster-resampling": "nearest",
+        "raster-opacity": 0.85
+      }
+    }
+  ]
+}

@@ -1,0 +1,668 @@
+{
+  "type": "Collection",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+    "https://stac-extensions.github.io/item-assets/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+    "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/raster/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/classification/v2.0.0/schema.json",
+    "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
+    "https://stac-extensions.github.io/contacts/v1.0.0/schema.json"
+  ],
+  "id": "lcz",
+  "title": "Global Local Climate Zones, 100 m (v3)",
+  "description": "The global map of Local Climate Zones (LCZ) by Demuzere et al. (2022), version 3.0.0: land cells from 60 S to 80 N at about 100 m classed into one of the 17 zones of Stewart and Oke (2012), ten built types (compact high-rise to heavy industry) and seven natural ones, for the nominal year 2018. One item holds the filtered map (recommended), the raw map and the class probability as Cloud Optimized GeoTIFFs copied from Zenodo, with the class dictionary (`classification:classes`) and a Parquet class table. `items.parquet` indexes the item. See the [agent guide](AGENTS.md).",
+  "keywords": [
+    "local climate zones",
+    "LCZ",
+    "urban climate",
+    "urban form",
+    "urban heat island",
+    "land cover",
+    "WUDAPT",
+    "global",
+    "100 m"
+  ],
+  "license": "CC-BY-4.0",
+  "providers": [
+    {
+      "name": "Bochum Urban Climate Lab, Ruhr University Bochum",
+      "roles": [
+        "producer",
+        "licensor"
+      ],
+      "url": "https://www.lcz-generator.rub.de/",
+      "description": "Matthias Demuzere, Benjamin Bechtel and co-authors produced the map (Demuzere et al., 2022) and publish it on Zenodo, record 8419340 (https://doi.org/10.5281/zenodo.8419340), under CC BY 4.0."
+    },
+    {
+      "name": "Portolan Mirrors",
+      "roles": [
+        "host",
+        "processor"
+      ],
+      "url": "https://source.coop/portolan-mirrors/local-climate-zones",
+      "email": "nissim@radiant.earth",
+      "description": "Converts the GeoTIFFs to COGs and hosts them with Web Mercator visuals, an overview, the class table, the item index and the documentation."
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Portolan Mirrors",
+      "organization": "Portolan Mirrors",
+      "roles": [
+        "maintainer"
+      ],
+      "emails": [
+        {
+          "value": "nissim@radiant.earth"
+        }
+      ]
+    }
+  ],
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -170.000778,
+          -60.094598,
+          180,
+          80.038095
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2018-01-01T00:00:00Z",
+          "2018-12-31T23:59:59Z"
+        ]
+      ]
+    }
+  },
+  "updated": "2026-12-25T15:31:07Z",
+  "lcz:version": "3.0.0",
+  "sci:doi": "10.5194/essd-14-3835-2022",
+  "sci:citation": "Demuzere, M., Kittner, J., Martilli, A., Mills, G., Moede, C., Stewart, I. D., van Vliet, J., and Bechtel, B.: A global map of local climate zones to support earth system modelling and urban-scale environmental science, Earth Syst. Sci. Data, 14, 3835-3873, https://doi.org/10.5194/essd-14-3835-2022, 2022.",
+  "sci:publications": [
+    {
+      "doi": "10.5281/zenodo.8419340",
+      "citation": "Demuzere, M., Kittner, J., Martilli, A., Mills, G., Moede, C., Stewart, I. D., van Vliet, J., and Bechtel, B.: Global map of Local Climate Zones (version 3.0.0), Zenodo, https://doi.org/10.5281/zenodo.8419340, 2023."
+    },
+    {
+      "doi": "10.1175/BAMS-D-11-00019.1",
+      "citation": "Stewart, I. D., and Oke, T. R.: Local Climate Zones for Urban Temperature Studies, Bull. Amer. Meteor. Soc., 93, 1879-1900, https://doi.org/10.1175/BAMS-D-11-00019.1, 2012."
+    }
+  ],
+  "item_assets": {
+    "lcz_filter": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Local Climate Zones, filtered (recommended) (COG)",
+      "classification:classes": [
+        {
+          "value": 1,
+          "name": "compact-highrise",
+          "title": "LCZ 1: Compact highrise",
+          "description": "Dense mix of tall buildings, tens of storeys; few or no trees; mostly paved.",
+          "color_hint": "8C0000"
+        },
+        {
+          "value": 2,
+          "name": "compact-midrise",
+          "title": "LCZ 2: Compact midrise",
+          "description": "Dense mix of midrise buildings, 3 to 9 storeys; few or no trees; mostly paved.",
+          "color_hint": "D10000"
+        },
+        {
+          "value": 3,
+          "name": "compact-lowrise",
+          "title": "LCZ 3: Compact lowrise",
+          "description": "Dense mix of low-rise buildings, 1 to 3 storeys; few or no trees; mostly paved.",
+          "color_hint": "FF0000"
+        },
+        {
+          "value": 4,
+          "name": "open-highrise",
+          "title": "LCZ 4: Open highrise",
+          "description": "Open arrangement of tall buildings; abundant pervious cover such as low plants and scattered trees.",
+          "color_hint": "BF4D00"
+        },
+        {
+          "value": 5,
+          "name": "open-midrise",
+          "title": "LCZ 5: Open midrise",
+          "description": "Open arrangement of midrise buildings; abundant pervious cover.",
+          "color_hint": "FF6600"
+        },
+        {
+          "value": 6,
+          "name": "open-lowrise",
+          "title": "LCZ 6: Open lowrise",
+          "description": "Open arrangement of low-rise buildings; abundant pervious cover.",
+          "color_hint": "FF9955"
+        },
+        {
+          "value": 7,
+          "name": "lightweight-lowrise",
+          "title": "LCZ 7: Lightweight low-rise",
+          "description": "Dense mix of single-storey buildings of lightweight materials; few or no trees; hard-packed ground.",
+          "color_hint": "FAEE05"
+        },
+        {
+          "value": 8,
+          "name": "large-lowrise",
+          "title": "LCZ 8: Large lowrise",
+          "description": "Open arrangement of large low-rise buildings, 1 to 3 storeys; few or no trees; mostly paved.",
+          "color_hint": "BCBCBC"
+        },
+        {
+          "value": 9,
+          "name": "sparsely-built",
+          "title": "LCZ 9: Sparsely built",
+          "description": "Sparse small or medium buildings in a natural setting; abundant pervious cover.",
+          "color_hint": "FFCCAA"
+        },
+        {
+          "value": 10,
+          "name": "heavy-industry",
+          "title": "LCZ 10: Heavy industry",
+          "description": "Low-rise and midrise industrial structures such as towers, tanks and stacks; few or no trees; paved or hard-packed.",
+          "color_hint": "555555"
+        },
+        {
+          "value": 11,
+          "name": "dense-trees",
+          "title": "LCZ A: Dense trees",
+          "description": "Heavily wooded landscape of deciduous or evergreen trees.",
+          "color_hint": "006A00"
+        },
+        {
+          "value": 12,
+          "name": "scattered-trees",
+          "title": "LCZ B: Scattered trees",
+          "description": "Lightly wooded landscape of trees with low plants between them.",
+          "color_hint": "00AA00"
+        },
+        {
+          "value": 13,
+          "name": "bush-scrub",
+          "title": "LCZ C: Bush, scrub",
+          "description": "Open arrangement of bushes, shrubs and short woody trees.",
+          "color_hint": "648525"
+        },
+        {
+          "value": 14,
+          "name": "low-plants",
+          "title": "LCZ D: Low plants",
+          "description": "Featureless landscape of grass or herbaceous plants or crops.",
+          "color_hint": "B9DB79"
+        },
+        {
+          "value": 15,
+          "name": "bare-rock-or-paved",
+          "title": "LCZ E: Bare rock or paved",
+          "description": "Featureless landscape of rock or paved cover.",
+          "color_hint": "000000"
+        },
+        {
+          "value": 16,
+          "name": "bare-soil-or-sand",
+          "title": "LCZ F: Bare soil or sand",
+          "description": "Featureless landscape of soil or sand cover.",
+          "color_hint": "FBF7AE"
+        },
+        {
+          "value": 17,
+          "name": "water",
+          "title": "LCZ G: Water",
+          "description": "Large, open water bodies such as seas and lakes, or small ones such as rivers and ponds.",
+          "color_hint": "6A6AFF"
+        }
+      ]
+    },
+    "lcz": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "Local Climate Zones, raw (COG)",
+      "classification:classes": [
+        {
+          "value": 1,
+          "name": "compact-highrise",
+          "title": "LCZ 1: Compact highrise",
+          "description": "Dense mix of tall buildings, tens of storeys; few or no trees; mostly paved.",
+          "color_hint": "8C0000"
+        },
+        {
+          "value": 2,
+          "name": "compact-midrise",
+          "title": "LCZ 2: Compact midrise",
+          "description": "Dense mix of midrise buildings, 3 to 9 storeys; few or no trees; mostly paved.",
+          "color_hint": "D10000"
+        },
+        {
+          "value": 3,
+          "name": "compact-lowrise",
+          "title": "LCZ 3: Compact lowrise",
+          "description": "Dense mix of low-rise buildings, 1 to 3 storeys; few or no trees; mostly paved.",
+          "color_hint": "FF0000"
+        },
+        {
+          "value": 4,
+          "name": "open-highrise",
+          "title": "LCZ 4: Open highrise",
+          "description": "Open arrangement of tall buildings; abundant pervious cover such as low plants and scattered trees.",
+          "color_hint": "BF4D00"
+        },
+        {
+          "value": 5,
+          "name": "open-midrise",
+          "title": "LCZ 5: Open midrise",
+          "description": "Open arrangement of midrise buildings; abundant pervious cover.",
+          "color_hint": "FF6600"
+        },
+        {
+          "value": 6,
+          "name": "open-lowrise",
+          "title": "LCZ 6: Open lowrise",
+          "description": "Open arrangement of low-rise buildings; abundant pervious cover.",
+          "color_hint": "FF9955"
+        },
+        {
+          "value": 7,
+          "name": "lightweight-lowrise",
+          "title": "LCZ 7: Lightweight low-rise",
+          "description": "Dense mix of single-storey buildings of lightweight materials; few or no trees; hard-packed ground.",
+          "color_hint": "FAEE05"
+        },
+        {
+          "value": 8,
+          "name": "large-lowrise",
+          "title": "LCZ 8: Large lowrise",
+          "description": "Open arrangement of large low-rise buildings, 1 to 3 storeys; few or no trees; mostly paved.",
+          "color_hint": "BCBCBC"
+        },
+        {
+          "value": 9,
+          "name": "sparsely-built",
+          "title": "LCZ 9: Sparsely built",
+          "description": "Sparse small or medium buildings in a natural setting; abundant pervious cover.",
+          "color_hint": "FFCCAA"
+        },
+        {
+          "value": 10,
+          "name": "heavy-industry",
+          "title": "LCZ 10: Heavy industry",
+          "description": "Low-rise and midrise industrial structures such as towers, tanks and stacks; few or no trees; paved or hard-packed.",
+          "color_hint": "555555"
+        },
+        {
+          "value": 11,
+          "name": "dense-trees",
+          "title": "LCZ A: Dense trees",
+          "description": "Heavily wooded landscape of deciduous or evergreen trees.",
+          "color_hint": "006A00"
+        },
+        {
+          "value": 12,
+          "name": "scattered-trees",
+          "title": "LCZ B: Scattered trees",
+          "description": "Lightly wooded landscape of trees with low plants between them.",
+          "color_hint": "00AA00"
+        },
+        {
+          "value": 13,
+          "name": "bush-scrub",
+          "title": "LCZ C: Bush, scrub",
+          "description": "Open arrangement of bushes, shrubs and short woody trees.",
+          "color_hint": "648525"
+        },
+        {
+          "value": 14,
+          "name": "low-plants",
+          "title": "LCZ D: Low plants",
+          "description": "Featureless landscape of grass or herbaceous plants or crops.",
+          "color_hint": "B9DB79"
+        },
+        {
+          "value": 15,
+          "name": "bare-rock-or-paved",
+          "title": "LCZ E: Bare rock or paved",
+          "description": "Featureless landscape of rock or paved cover.",
+          "color_hint": "000000"
+        },
+        {
+          "value": 16,
+          "name": "bare-soil-or-sand",
+          "title": "LCZ F: Bare soil or sand",
+          "description": "Featureless landscape of soil or sand cover.",
+          "color_hint": "FBF7AE"
+        },
+        {
+          "value": 17,
+          "name": "water",
+          "title": "LCZ G: Water",
+          "description": "Large, open water bodies such as seas and lakes, or small ones such as rivers and ponds.",
+          "color_hint": "6A6AFF"
+        }
+      ]
+    },
+    "probability": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "data"
+      ],
+      "title": "LCZ class probability (%) (COG)"
+    },
+    "visual-lcz_filter": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "visual"
+      ],
+      "title": "Visual: Local Climate Zones, filtered (recommended) (Web Mercator)"
+    },
+    "visual-lcz": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "visual"
+      ],
+      "title": "Visual: Local Climate Zones, raw (Web Mercator)"
+    },
+    "visual-probability": {
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "visual"
+      ],
+      "title": "Visual: LCZ class probability (%) (Web Mercator)"
+    },
+    "classes": {
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "metadata"
+      ],
+      "title": "The 17 LCZ classes, with cell counts (Parquet)"
+    }
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "Global map of Local Climate Zones"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "Global map of Local Climate Zones"
+    },
+    {
+      "rel": "describedby",
+      "href": "./README.md",
+      "type": "text/markdown",
+      "title": "README"
+    },
+    {
+      "rel": "agents",
+      "href": "./AGENTS.md",
+      "type": "text/markdown",
+      "title": "Agent guide"
+    },
+    {
+      "rel": "license",
+      "href": "https://creativecommons.org/licenses/by/4.0/",
+      "type": "text/html",
+      "title": "Creative Commons Attribution 4.0 International"
+    },
+    {
+      "rel": "via",
+      "href": "https://zenodo.org/records/8419340",
+      "type": "text/html",
+      "title": "Zenodo record 8419340 (version 3.0.0)"
+    },
+    {
+      "rel": "cite-as",
+      "href": "https://doi.org/10.5194/essd-14-3835-2022",
+      "type": "text/html",
+      "title": "Demuzere et al. (2022), Earth System Science Data"
+    },
+    {
+      "rel": "describedby",
+      "href": "https://doi.org/10.5194/essd-14-3835-2022",
+      "type": "text/html",
+      "title": "The paper that describes the map"
+    },
+    {
+      "rel": "item",
+      "href": "./lcz-v3/lcz-v3.json",
+      "type": "application/geo+json",
+      "title": "Local Climate Zones v3"
+    },
+    {
+      "rel": "alternate",
+      "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/local-climate-zones/lcz/collection.json",
+      "type": "text/html",
+      "title": "Open in the data browser"
+    },
+    {
+      "rel": "vcs",
+      "href": "https://github.com/portolan-mirrors/local-climate-zones",
+      "type": "text/html",
+      "title": "Source repository"
+    },
+    {
+      "rel": "issues",
+      "href": "https://github.com/portolan-mirrors/local-climate-zones/issues",
+      "type": "text/html",
+      "title": "Report a problem"
+    },
+    {
+      "rel": "about",
+      "href": "https://source.coop/portolan-mirrors/local-climate-zones",
+      "type": "text/html",
+      "title": "Hosting repository on Source Cooperative"
+    }
+  ],
+  "assets": {
+    "items": {
+      "href": "./items.parquet",
+      "type": "application/vnd.apache.parquet",
+      "roles": [
+        "collection-mirror"
+      ],
+      "title": "Item index (stac-geoparquet)",
+      "description": "Every item of this collection, one row per item.",
+      "file:size": 155683,
+      "file:checksum": "d50110a67bcf9c0822120ba4623d71c17fb275"
+    },
+    "thumbnail": {
+      "href": "./thumbnail.png",
+      "type": "image/png",
+      "roles": [
+        "thumbnail"
+      ],
+      "title": "Thumbnail: the Netherlands, Belgium and the Ruhr",
+      "description": "The filtered LCZ map over the Esri World Light Gray canvas, framed on the Netherlands, Belgium and the Ruhr.",
+      "file:size": 402194,
+      "file:checksum": "d50110d28a7bf0e999974ae9acebe53aea9d31"
+    },
+    "overview": {
+      "href": "https://data.source.coop/portolan-mirrors/local-climate-zones/lcz/overview.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "roles": [
+        "overview",
+        "visual"
+      ],
+      "title": "Overview: filtered LCZ map (zoom 6)",
+      "description": "The filtered LCZ map on a zoom 6 Web Mercator grid (about 2.4 km), mode-resampled from the 100 m COG, in the authors' colours, as an 8-bit RGBA COG (transparent where there is no data). A picture of the whole map: read values from the item. Built by `tools/make_visuals.py`.",
+      "file:size": 12755947,
+      "file:checksum": "d50110916f47635f5b159d97e1f2a506a687e3",
+      "proj:code": "EPSG:3857",
+      "proj:shape": [
+        9806,
+        15930
+      ],
+      "proj:transform": [
+        2445.98490512564,
+        0.0,
+        -18924585.210957076,
+        0.0,
+        -2445.98490512564,
+        15563801.95131445
+      ],
+      "proj:bbox": [
+        -18924585.210957076,
+        -8421526.028347578,
+        20039954.327694368,
+        15563801.95131445
+      ],
+      "raster:spatial_resolution": 2445.984905,
+      "start_datetime": "2018-01-01T00:00:00Z",
+      "end_datetime": "2018-12-31T23:59:59Z",
+      "bands": [
+        {
+          "name": "red",
+          "data_type": "uint8"
+        },
+        {
+          "name": "green",
+          "data_type": "uint8"
+        },
+        {
+          "name": "blue",
+          "data_type": "uint8"
+        },
+        {
+          "name": "alpha",
+          "data_type": "uint8"
+        }
+      ],
+      "lcz:legend": [
+        {
+          "value": 1,
+          "label": "LCZ 1: Compact highrise",
+          "color": "#8c0000"
+        },
+        {
+          "value": 2,
+          "label": "LCZ 2: Compact midrise",
+          "color": "#d10000"
+        },
+        {
+          "value": 3,
+          "label": "LCZ 3: Compact lowrise",
+          "color": "#ff0000"
+        },
+        {
+          "value": 4,
+          "label": "LCZ 4: Open highrise",
+          "color": "#bf4d00"
+        },
+        {
+          "value": 5,
+          "label": "LCZ 5: Open midrise",
+          "color": "#ff6600"
+        },
+        {
+          "value": 6,
+          "label": "LCZ 6: Open lowrise",
+          "color": "#ff9955"
+        },
+        {
+          "value": 7,
+          "label": "LCZ 7: Lightweight low-rise",
+          "color": "#faee05"
+        },
+        {
+          "value": 8,
+          "label": "LCZ 8: Large lowrise",
+          "color": "#bcbcbc"
+        },
+        {
+          "value": 9,
+          "label": "LCZ 9: Sparsely built",
+          "color": "#ffccaa"
+        },
+        {
+          "value": 10,
+          "label": "LCZ 10: Heavy industry",
+          "color": "#555555"
+        },
+        {
+          "value": 11,
+          "label": "LCZ A: Dense trees",
+          "color": "#006a00"
+        },
+        {
+          "value": 12,
+          "label": "LCZ B: Scattered trees",
+          "color": "#00aa00"
+        },
+        {
+          "value": 13,
+          "label": "LCZ C: Bush, scrub",
+          "color": "#648525"
+        },
+        {
+          "value": 14,
+          "label": "LCZ D: Low plants",
+          "color": "#b9db79"
+        },
+        {
+          "value": 15,
+          "label": "LCZ E: Bare rock or paved",
+          "color": "#000000"
+        },
+        {
+          "value": 16,
+          "label": "LCZ F: Bare soil or sand",
+          "color": "#fbf7ae"
+        },
+        {
+          "value": 17,
+          "label": "LCZ G: Water",
+          "color": "#6a6aff"
+        }
+      ]
+    },
+    "style-lcz_filter": {
+      "href": "./styles/lcz_filter.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style",
+        "default"
+      ],
+      "title": "Local Climate Zones, filtered (recommended)",
+      "description": "MapLibre style over the item's visual-lcz_filter COG.",
+      "file:size": 3092,
+      "file:checksum": "d501100b2d76bec9f32bc4c73d984a37af0f0a"
+    },
+    "style-lcz": {
+      "href": "./styles/lcz.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style"
+      ],
+      "title": "Local Climate Zones, raw",
+      "description": "MapLibre style over the item's visual-lcz COG.",
+      "file:size": 3047,
+      "file:checksum": "d501108f7989b0dfc34a3b8c24a8e6cb1be4bf"
+    },
+    "style-probability": {
+      "href": "./styles/probability.json",
+      "type": "application/vnd.mapbox.style+json",
+      "roles": [
+        "style"
+      ],
+      "title": "LCZ class probability (%)",
+      "description": "MapLibre style over the item's visual-probability COG.",
+      "file:size": 1729,
+      "file:checksum": "d50110a511ffa2d1f2bbe1297bfedadfd5d6f0"
+    }
+  }
+}

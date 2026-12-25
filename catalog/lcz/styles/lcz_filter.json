@@ -1,0 +1,127 @@
+{
+  "version": 8,
+  "name": "Local Climate Zones, filtered (recommended)",
+  "metadata": {
+    "portolan:description": "Local Climate Zones, filtered (recommended), in the authors' LCZ colours, from the item's Web Mercator visual COG: its internal overviews at small scales and its zoom 10 cells (about 100 m) when zoomed in. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+    "portolan:legend": [
+      {
+        "value": 1,
+        "label": "LCZ 1: Compact highrise",
+        "color": "#8c0000"
+      },
+      {
+        "value": 2,
+        "label": "LCZ 2: Compact midrise",
+        "color": "#d10000"
+      },
+      {
+        "value": 3,
+        "label": "LCZ 3: Compact lowrise",
+        "color": "#ff0000"
+      },
+      {
+        "value": 4,
+        "label": "LCZ 4: Open highrise",
+        "color": "#bf4d00"
+      },
+      {
+        "value": 5,
+        "label": "LCZ 5: Open midrise",
+        "color": "#ff6600"
+      },
+      {
+        "value": 6,
+        "label": "LCZ 6: Open lowrise",
+        "color": "#ff9955"
+      },
+      {
+        "value": 7,
+        "label": "LCZ 7: Lightweight low-rise",
+        "color": "#faee05"
+      },
+      {
+        "value": 8,
+        "label": "LCZ 8: Large lowrise",
+        "color": "#bcbcbc"
+      },
+      {
+        "value": 9,
+        "label": "LCZ 9: Sparsely built",
+        "color": "#ffccaa"
+      },
+      {
+        "value": 10,
+        "label": "LCZ 10: Heavy industry",
+        "color": "#555555"
+      },
+      {
+        "value": 11,
+        "label": "LCZ A: Dense trees",
+        "color": "#006a00"
+      },
+      {
+        "value": 12,
+        "label": "LCZ B: Scattered trees",
+        "color": "#00aa00"
+      },
+      {
+        "value": 13,
+        "label": "LCZ C: Bush, scrub",
+        "color": "#648525"
+      },
+      {
+        "value": 14,
+        "label": "LCZ D: Low plants",
+        "color": "#b9db79"
+      },
+      {
+        "value": 15,
+        "label": "LCZ E: Bare rock or paved",
+        "color": "#000000"
+      },
+      {
+        "value": 16,
+        "label": "LCZ F: Bare soil or sand",
+        "color": "#fbf7ae"
+      },
+      {
+        "value": 17,
+        "label": "LCZ G: Water",
+        "color": "#6a6aff"
+      }
+    ]
+  },
+  "sources": {
+    "basemap": {
+      "type": "raster",
+      "tileSize": 256,
+      "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+      "tiles": [
+        "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      ]
+    },
+    "lcz": {
+      "type": "raster",
+      "tileSize": 256,
+      "maxzoom": 10,
+      "url": "cog://https://data.source.coop/portolan-mirrors/local-climate-zones/lcz/lcz-v3/visual-lcz_filter.tif",
+      "attribution": "Demuzere et al. (2022), CC BY 4.0"
+    }
+  },
+  "layers": [
+    {
+      "id": "basemap",
+      "type": "raster",
+      "source": "basemap"
+    },
+    {
+      "id": "lcz",
+      "type": "raster",
+      "source": "lcz",
+      "paint": {
+        "raster-resampling": "nearest",
+        "raster-opacity": 0.85
+      }
+    }
+  ]
+}
