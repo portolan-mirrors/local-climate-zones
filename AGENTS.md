@@ -81,8 +81,8 @@ override the profile.
 
 Order matters: data, then catalog, then state. `tools/publish.py` runs
 `tools/preflight.py` first and never deletes. This repository does not use
-`portolan push`. `tools/upload_data.py` compares a multipart object by size
-alone: pass `--force` after replacing a COG with one of the same size.
+`portolan push`. Both upload scripts compare a multipart object on the `md5`
+metadata every upload records; an object without it is uploaded again.
 
 ### Rebuilding (a new Zenodo version)
 
@@ -90,9 +90,13 @@ alone: pass `--force` after replacing a COG with one of the same size.
 "Zenodo record changed upstream: manual rebuild needed". Rebuild on a
 machine with GDAL and about 60 GB of disk:
 
-1. Set `record.id`, `record.doi` and `record.version` in `tools/lcz.json`
-   (and `nominal_year` if the readme changes it). `build_catalog.state_problems`
-   refuses a state from another record or version.
+1. In `tools/lcz.json`, set `record.id`, `record.doi`, `record.version` and
+   `record.version_label` (the item id `lcz-<label>`, its folder and the
+   collection title follow from it), the raster and extra `file` names as the
+   new record lists them, and `nominal_year` if the readme changes it.
+   `tools/convert.py` refuses a record whose version, DOI, concept DOI or
+   licence differ from these, and `build_catalog.state_problems` a state from
+   another record or version.
 2. `python tools/convert.py` (download one file at a time, MD5 check, COG,
    stripe-by-stripe comparison; about an hour per raster on 16 cores).
    Zenodo is a shared host: never parallelize the downloads, and stop if it

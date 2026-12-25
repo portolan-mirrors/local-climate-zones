@@ -90,7 +90,8 @@ def visual(spec: dict, rec: dict, base: Path) -> dict:
         source = src
         if kind != "class":
             source = palette_vrt(src, styles.colours(kind), Path(tmp) / "pal.vrt")
-        part = out.with_suffix(".part.tif")
+        part = base / ".staging" / out.name
+        part.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run([
             "gdal_translate", "-q", "-of", "COG", "-co", "TILING_SCHEME=GoogleMapsCompatible",
             "-co", f"ZOOM_LEVEL={VISUAL_ZOOM}", "-co", "WARP_RESAMPLING=NEAREST",
@@ -99,14 +100,16 @@ def visual(spec: dict, rec: dict, base: Path) -> dict:
             "-co", "ADD_ALPHA=NO", "-stats",
             "--config", "GDAL_NUM_THREADS", str(WORKERS), "--config", "GDAL_CACHEMAX", "4096",
             str(source), str(part)], check=True)
-    part.replace(out)
-    Path(str(part) + ".aux.xml").unlink(missing_ok=True)
-    with rasterio.open(out) as ds:
-        if ds.crs.to_epsg() != 3857 or ds.colorinterp[0] != ColorInterp.palette:
+        Path(str(part) + ".aux.xml").unlink(missing_ok=True)
+        with rasterio.open(part) as ds:
+            ok = ds.crs.to_epsg() == 3857 and ds.colorinterp[0] == ColorInterp.palette
+            b = ds.bounds
+            shape, transform = [ds.height, ds.width], list(ds.transform)[:6]
+            nodata = ds.nodata
+        if not ok:
+            part.unlink()
             raise SystemExit(f"{out.name}: not a paletted EPSG:3857 COG")
-        b = ds.bounds
-        shape, transform = [ds.height, ds.width], list(ds.transform)[:6]
-        nodata = ds.nodata
+        part.replace(out)
     return {"path": f"{ITEM_DIR}/{out.name}", "size": out.stat().st_size, "md5": md5_file(out),
             "shape": shape, "transform": transform, "proj_bbox": [b.left, b.bottom, b.right, b.top],
             "nodata": nodata, "zoom": VISUAL_ZOOM, "source_md5": rec["cog"]["md5"],
@@ -172,7 +175,9 @@ def overview(rec: dict, base: Path) -> dict:
             codes = ds.read(1)
             transform = ds.transform
     out = base / "lcz" / "overview.tif"
-    result = write_rgba(codes, transform, styles.class_colours(), out)
+    staged = base / ".staging" / out.name
+    result = write_rgba(codes, transform, styles.class_colours(), staged)
+    staged.replace(out)
     result.update({"path": f"lcz/{out.name}", "zoom": OVERVIEW_ZOOM,
                    "source_md5": rec["cog"]["md5"], "definition": styles.definition_digest()})
     return result
@@ -214,7 +219,8 @@ def thumbnail(vis: dict, base: Path, out: Path) -> dict:
     out.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(img.astype(np.uint8)).save(out, optimize=True)
     return {"md5": md5_file(out), "size": out.stat().st_size, "cover": round(cover, 3),
-            "frame": list(styles.FRAME), "visual_md5": vis["md5"]}
+            "frame": list(styles.FRAME), "visual_md5": vis["md5"],
+            "definition": styles.thumbnail_digest()}
 
 
 def sample_point(state: dict, base: Path) -> dict:
@@ -230,7 +236,7 @@ def sample_point(state: dict, base: Path) -> dict:
         [str(base / state["classes_parquet"]["path"]), out["lcz_filter"]]).fetchall()[0]
     printed = (f"filtered LCZ {out['lcz_filter']} ({row[0]}: {row[1]}), raw LCZ {out['lcz']}, "
                f"probability {out['probability']}%")
-    return {"codes": out, "output": printed,
+    return {"codes": out, "output": printed, "point": [lon, lat],
             "cog_md5": {k: state["rasters"][k]["cog"]["md5"] for k in out},
             "parquet_md5": state["classes_parquet"]["md5"]}
 

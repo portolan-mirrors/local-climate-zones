@@ -17,7 +17,7 @@ import check_upstream  # noqa: E402
 import zenodo  # noqa: E402
 
 RECORD = {
-    "id": 8419340, "doi": "10.5281/zenodo.8419340", "conceptdoi": "10.5281/zenodo.6364594",
+    "id": 8419340, "doi": "10.5281/zenodo.8419340", "conceptdoi": "10.5281/zenodo.6364593",
     "modified": "2023-10-09T08:00:00Z",
     "metadata": {"title": "Global map of Local Climate Zones", "version": "3.0.0",
                  "license": {"id": "cc-by-4.0"}, "publication_date": "2023-10-08"},

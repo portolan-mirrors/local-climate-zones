@@ -25,7 +25,9 @@ For each raster in ``tools/lcz.json`` it:
     python tools/convert.py --src ~/lcz-src        # where the downloads are kept
 
 The COGs go to ``data_dir`` (catalog.publish.yaml), laid out as published:
-``lcz/lcz-v3/<file>``, the folder of the item.
+``lcz/lcz-<version label>/<file>``, the folder of the item. Files being
+written or checked sit in ``data_dir/.staging/``, which no upload reads, and
+reach their final name only after every check passed.
 """
 from __future__ import annotations
 
@@ -45,11 +47,12 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import styles  # noqa: E402
 import zenodo  # noqa: E402
 from publish import load_config  # noqa: E402
 
 STATE_FILE = ROOT / "work" / "state" / "state.json"
-ITEM_DIR = "lcz/lcz-v3"
+ITEM_DIR = f"lcz/{zenodo.item_id()}"
 STRIPE = 1024
 WORKERS = int(os.environ.get("LCZ_WORKERS", "16"))
 
@@ -111,15 +114,21 @@ def now() -> str:
 
 
 def download(url: str, dest: Path, md5: str) -> None:
-    """One curl at a time, resumable; the MD5 must equal Zenodo's."""
+    """One curl at a time; the MD5 must equal Zenodo's.
+
+    A partial download is kept as ``<name>.<md5>.part``, so a resume only
+    ever continues the same upload, never an old file of the same name."""
     if dest.exists() and md5_file(dest) == md5:
         return
     dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_name(f"{dest.name}.{md5}.part")
     subprocess.run(["curl", "-sSfL", "-C", "-", "--retry", "3", "--retry-delay", "60",
-                    "-A", zenodo.HEADERS["User-Agent"], "-o", str(dest), url], check=True)
-    got = md5_file(dest)
+                    "-A", zenodo.HEADERS["User-Agent"], "-o", str(part), url], check=True)
+    got = md5_file(part)
     if got != md5:
-        raise SystemExit(f"{url}: MD5 {got}, Zenodo lists {md5}; delete {dest} and retry")
+        part.unlink()
+        raise SystemExit(f"{url}: MD5 {got}, Zenodo lists {md5}; the partial file was removed")
+    part.replace(dest)
 
 
 def cog_options(kind: str) -> list[str]:
@@ -186,7 +195,8 @@ def header(path: Path) -> dict:
         }
 
 
-def classes_table(defn: dict, counts: dict[str, list[int]], out: Path) -> dict:
+def classes_table(defn: dict, counts: dict[str, list[int]], md5s: dict[str, dict],
+                  out: Path) -> dict:
     import pyarrow as pa
     import pyarrow.parquet as pq
     rows = defn["classes"]
@@ -204,7 +214,20 @@ def classes_table(defn: dict, counts: dict[str, list[int]], out: Path) -> dict:
     out.parent.mkdir(parents=True, exist_ok=True)
     pq.write_table(table, out, compression="zstd")
     return {"path": f"{ITEM_DIR}/{out.name}", "size": out.stat().st_size, "md5": md5_file(out),
-            "rows": table.num_rows}
+            "rows": table.num_rows, "definition": styles.classes_digest(),
+            "sources": {k: v["md5"] for k, v in md5s.items()}}
+
+
+def check_header(spec: dict, h: dict) -> None:
+    """The COG is EPSG:4326 Byte and, for a class map, carries the colours of
+    tools/lcz.json."""
+    if h["epsg"] != 4326 or h["dtype"] != "uint8":
+        raise SystemExit(f"{spec['file']}: EPSG {h['epsg']}, {h['dtype']}; expected 4326, uint8")
+    if spec["kind"] == "class":
+        want = {str(c["value"]): c["color"] for c in zenodo.load_def()["classes"]}
+        got = {k: "#" + "".join(f"{x:02x}" for x in v[:3]) for k, v in (h["colormap"] or {}).items()}
+        if any(got.get(k) != c for k, c in want.items()):
+            raise SystemExit(f"{spec['file']}: the colour table differs from tools/lcz.json: {got}")
 
 
 def convert_one(spec: dict, rec: dict, src_dir: Path, out_dir: Path) -> dict:
@@ -213,27 +236,26 @@ def convert_one(spec: dict, rec: dict, src_dir: Path, out_dir: Path) -> dict:
     src = src_dir / name
     download(up["url"], src, up["md5"])
     out = out_dir / ITEM_DIR / name
+    staging = out_dir / ".staging"
+    staging.mkdir(parents=True, exist_ok=True)
+    tmp = staging / name
+    try:
+        print(f"{spec['key']}: writing the COG", flush=True)
+        subprocess.run(["gdal_translate", "-q", *cog_options(spec["kind"]), str(src), str(tmp)],
+                       check=True)
+        Path(str(tmp) + ".aux.xml").unlink(missing_ok=True)
+        print(f"{spec['key']}: comparing every stripe with the source", flush=True)
+        counts = verify(src, tmp)
+        h = header(tmp)
+        check_header(spec, h)
+        size, md5 = tmp.stat().st_size, md5_file(tmp)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
     out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_suffix(".part.tif")
-    print(f"{spec['key']}: writing the COG", flush=True)
-    subprocess.run(["gdal_translate", "-q", *cog_options(spec["kind"]), str(src), str(tmp)],
-                   check=True)
-    print(f"{spec['key']}: comparing every stripe with the source", flush=True)
-    counts = verify(src, tmp)
     tmp.replace(out)
-    for aux in (out.with_suffix(".part.tif.aux.xml"), Path(str(out) + ".aux.xml")):
-        aux.unlink(missing_ok=True)
-    h = header(out)
-    if h["epsg"] != 4326 or h["dtype"] != "uint8":
-        raise SystemExit(f"{name}: EPSG {h['epsg']}, {h['dtype']}; expected 4326 and uint8")
-    if spec["kind"] == "class":
-        want = {str(c["value"]): c["color"] for c in zenodo.load_def()["classes"]}
-        got = {k: "#" + "".join(f"{x:02x}" for x in v[:3]) for k, v in (h["colormap"] or {}).items()}
-        if any(got.get(k) != c for k, c in want.items()):
-            raise SystemExit(f"{name}: the COG's colour table differs from tools/lcz.json: {got}")
     return {"key": spec["key"], "file": name, "source": up,
-            "cog": {"path": f"{ITEM_DIR}/{name}", "size": out.stat().st_size,
-                    "md5": md5_file(out), "header": h},
+            "cog": {"path": f"{ITEM_DIR}/{name}", "size": size, "md5": md5, "header": h},
             "counts": counts, "converted": now()}
 
 
@@ -257,9 +279,12 @@ def main() -> int:
     args = ap.parse_args()
     defn = zenodo.load_def()
     rec = zenodo.record(defn["record"]["id"])
-    if rec["version"] != defn["record"]["version"] or rec["license"] != "cc-by-4.0":
-        raise SystemExit(f"Zenodo lists version {rec['version']}, licence {rec['license']}; "
-                         f"tools/lcz.json expects {defn['record']['version']}, cc-by-4.0")
+    want = (defn["record"]["version"], defn["record"]["doi"], defn["record"]["concept_doi"],
+            "cc-by-4.0")
+    got = (rec["version"], rec["doi"], rec["conceptdoi"], rec["license"])
+    if got != want:
+        raise SystemExit(f"Zenodo lists version, DOI, concept DOI, licence {got}; "
+                         f"tools/lcz.json expects {want}")
     update_state("record", None, rec)
     src_dir, out_dir = Path(args.src).expanduser(), data_dir()
     for spec in defn["extras"]:
@@ -274,8 +299,9 @@ def main() -> int:
     rasters = state.get("rasters", {})
     if "lcz_filter" in rasters and "lcz" in rasters:
         counts = {k: rasters[k]["counts"] for k in ("lcz_filter", "lcz")}
+        md5s = {k: rasters[k]["cog"] for k in ("lcz_filter", "lcz")}
         update_state("classes_parquet", None,
-                     classes_table(defn, counts, out_dir / ITEM_DIR / "classes.parquet"))
+                     classes_table(defn, counts, md5s, out_dir / ITEM_DIR / "classes.parquet"))
         print("classes.parquet written", flush=True)
     return 0
 

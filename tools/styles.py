@@ -60,7 +60,20 @@ def colormap(kind: str) -> dict[str, list[int]]:
     return {str(v): [*rgb(c), 255] for v, c in sorted(colours(kind).items())}
 
 
+def _digest(blob) -> str:
+    return hashlib.sha256(json.dumps(blob, sort_keys=True).encode()).hexdigest()[:16]
+
+
 def definition_digest() -> str:
-    """Changes when a colour or the frame changes, so stale visuals are caught."""
-    blob = json.dumps([class_colours(), VIRIDIS, FRAME, 1], sort_keys=True)
-    return hashlib.sha256(blob.encode()).hexdigest()[:16]
+    """Changes when a colour changes, so stale visuals and overviews are caught."""
+    return _digest([class_colours(), VIRIDIS, 1])
+
+
+def thumbnail_digest() -> str:
+    """Changes when a colour or the thumbnail frame changes."""
+    return _digest([class_colours(), FRAME, 1])
+
+
+def classes_digest() -> str:
+    """Changes when any class definition in tools/lcz.json changes."""
+    return _digest(DEF["classes"])

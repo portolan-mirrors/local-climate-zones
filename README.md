@@ -51,7 +51,7 @@ See [AGENTS.md](AGENTS.md) for how to rebuild and publish.
 ## How this mirror stays current
 
 The dataset is static: the authors released v3 in October 2023, and a new version would be
-a new Zenodo record of the same concept (DOI 10.5281/zenodo.6364594).
+a new Zenodo record of the same concept (DOI 10.5281/zenodo.6364593).
 `.github/workflows/sync.yml` runs weekly. It makes two requests to Zenodo's API, a second
 apart: the mirrored record (version, file sizes, MD5s) and the concept's newest version. It
 compares them with the state the published catalog was built from (`sync/state.json` in

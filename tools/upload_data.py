@@ -23,12 +23,10 @@ Two gates decide what uploads. The path gate admits only files under
 PUBLISHABLE_SUFFIXES. Both apply. It never deletes, exactly as ``publish.py``
 never deletes.
 
-**Change detection is weaker here than it is for the catalog.**
-``is_unchanged`` compares a compound ETag on size alone, because a multipart
-ETag is not an MD5. A catalog file is small and uploads in one part, so it
-compares by hash. A multi-gigabyte partition uploads in many parts, so it
-compares by size. A truncated object of the correct size stays accepted on
-every later run. Use ``--force`` to re-upload the data and clear that state.
+Change detection is publish.py's: a single-part object compares on its MD5
+ETag, a multipart one on the ``md5`` metadata every upload records (one HEAD
+each), and an object without that metadata counts as changed. ``--force``
+re-uploads everything without listing.
 """
 from __future__ import annotations
 
@@ -44,30 +42,16 @@ from publish import (  # noqa: E402
     aws_session,
     content_type_for,
     is_publishable,
-    is_multipart,
-    md5,
+    is_unchanged,
     load_config,
     remote_index,
+    remote_md5s,
     split_s3_uri,
     unedited_sentinels,
     upload_all,
     via_proxy,
 )
 
-
-def is_unchanged(upload: Upload, index: dict[str, tuple[int, str]]) -> bool:
-    """A single-part object compares on its MD5 ETag; a multipart one (a COG
-    of hundreds of MB) on its size alone. Use --force after replacing a file
-    with one of the same size."""
-    entry = index.get(upload.key)
-    if entry is None:
-        return False
-    size, etag = entry
-    if size != upload.local.stat().st_size:
-        return False
-    if is_multipart(etag):
-        return True
-    return etag.strip('"') == md5(upload.local)
 
 # The suffixes that may reach the bucket. This is an allow-list, and it names
 # what may pass rather than what may not. A staging tree grows new scratch
@@ -184,7 +168,9 @@ def main() -> int:
         return 1
 
     index = {} if args.force else remote_index(bucket, prefix, config)
-    changed = [u for u in uploads if args.force or not is_unchanged(u, index)]
+    multipart = {} if args.force else remote_md5s(uploads, index, config)
+    changed = [u for u in uploads
+               if args.force or not is_unchanged(u, index, multipart.get(u.key))]
 
     print(f"data_dir:    {base}/")
     print(f"target:      s3://{bucket}/{prefix}")

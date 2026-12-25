@@ -26,6 +26,7 @@ jobs:
       # Keep this range aligned with tests/test_conformance.py.
       - name: Install the tools and validators
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq gdal-bin
           python -m pip install --quiet -r requirements.txt 'rashid>=0.5.2,<0.6.0' pyflakes
           npm install --global stac-node-validator@2.0.0
 

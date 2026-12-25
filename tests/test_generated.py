@@ -11,7 +11,7 @@ collection level, with no items (PORTO-CORE-017, rashid PTL-COL-001), needs no
 index; this catalog has none, but the test allows it. Also checks that every
 data asset has a render with an explicit colormap, that the class assets carry
 all 17 classes, and that state_problems() refuses a state from another record
-version or with a stale visual.
+version or with a stale visual, point, class table or thumbnail.
 """
 import copy
 import json
@@ -116,6 +116,25 @@ stale = copy.deepcopy(state)
 stale["visuals"]["lcz"]["source_md5"] = "0" * 32
 if not any("lcz: the visual is missing or stale" in p for p in state_problems(stale)):
     failures.append("state_problems accepts a stale visual")
+
+# Definitions edited without rerunning the tools: each is caught, and a
+# frame-only change marks only the thumbnail stale.
+import styles  # noqa: E402
+
+saved = (styles.POINT, styles.FRAME, copy.deepcopy(styles.DEF["classes"]))
+styles.POINT = (0.0, 0.0, "nowhere")
+if not any("point sample" in p for p in state_problems(state)):
+    failures.append("state_problems accepts a point sample from another point")
+styles.POINT = saved[0]
+styles.DEF["classes"][0]["title"] = "Renamed"
+if not any("classes.parquet" in p for p in state_problems(state)):
+    failures.append("state_problems accepts a class table from other definitions")
+styles.DEF["classes"][:] = saved[2]
+styles.FRAME = (0.0, 0.0, 1.0, "elsewhere")
+found = state_problems(state)
+if len(found) != 1 or "thumbnail" not in found[0]:
+    failures.append(f"a frame-only change should flag the thumbnail alone, got {found}")
+styles.FRAME = saved[1]
 
 if failures:
     print("\n".join(f"FAIL {f}" for f in failures))

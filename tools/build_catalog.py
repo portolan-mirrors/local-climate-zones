@@ -63,10 +63,12 @@ COG = "image/tiff; application=geotiff; profile=cloud-optimized"
 TIFF = "image/tiff; application=geotiff"
 PARQUET = "application/vnd.apache.parquet"
 MULTIHASH = "d50110"
+DEFN = zenodo.load_def()
 COLL = "lcz"
-ITEM = "lcz-v3"
+ITEM = zenodo.item_id(DEFN)
 ROOT_TITLE = "Global map of Local Climate Zones"
-COLL_TITLE = "Global Local Climate Zones, 100 m (v3)"
+COLL_TITLE = f"Global Local Climate Zones, 100 m ({DEFN['record']['version_label']})"
+FILES = {r["key"]: r["file"] for r in DEFN["rasters"]}
 # The column meanings of classes.parquet (tools/convert.py writes it).
 CLASS_COLUMNS = [
     ("value", "The cell value in the LCZ rasters (1 to 17); join key to the COGs."),
@@ -76,8 +78,8 @@ CLASS_COLUMNS = [
     ("group", "built (LCZ 1 to 10) or natural (LCZ A to G)."),
     ("color", "The colour the authors' GeoTIFFs carry for the class, as #rrggbb."),
     ("description", "A short description of the class, after Stewart and Oke (2012)."),
-    ("cells_filter", "Cells of this class in lcz_filter_v3.tif, counted by tools/convert.py."),
-    ("cells_raw", "Cells of this class in lcz_v3.tif, counted by tools/convert.py."),
+    ("cells_filter", f"Cells of this class in {FILES['lcz_filter']}, counted by tools/convert.py."),
+    ("cells_raw", f"Cells of this class in {FILES['lcz']}, counted by tools/convert.py."),
 ]
 
 
@@ -173,22 +175,35 @@ def state_problems(state) -> list[str]:
         if not vis or vis.get("source_md5") != cog.get("md5") or \
                 vis.get("definition") != styles.definition_digest():
             out.append(f"{spec['key']}: the visual is missing or stale; run tools/make_visuals.py")
+        if spec["kind"] == "class":
+            cmap = (cog.get("header") or {}).get("colormap") or {}
+            got = {k: "#" + "".join(f"{x:02x}" for x in v[:3]) for k, v in cmap.items()}
+            if any(got.get(str(c["value"])) != c["color"] for c in defn["classes"]):
+                out.append(f"{spec['key']}: the COG's colour table differs from tools/lcz.json")
     for spec in defn["extras"]:
         if not (state.get("extras") or {}).get(spec["key"]):
             out.append(f"{spec['key']}: not copied; run tools/convert.py")
-    if not state.get("classes_parquet"):
-        out.append("classes.parquet is missing; run tools/convert.py")
+    cp = state.get("classes_parquet") or {}
+    if cp.get("definition") != styles.classes_digest() or cp.get("sources") != {
+            k: (rasters.get(k) or {}).get("cog", {}).get("md5") for k in ("lcz_filter", "lcz")}:
+        out.append("classes.parquet is missing or stale; run tools/convert.py")
     ov = state.get("overview") or {}
     if ov.get("source_md5") != (rasters.get("lcz_filter") or {}).get("cog", {}).get("md5") or \
             ov.get("definition") != styles.definition_digest():
         out.append("the overview is missing or stale; run tools/make_visuals.py")
     vis = (state.get("visuals") or {}).get("lcz_filter") or {}
-    if (state.get("thumbnail") or {}).get("visual_md5") != vis.get("md5"):
-        out.append("the thumbnail is not from the current visual; run tools/make_visuals.py")
+    thumb = state.get("thumbnail") or {}
+    if thumb.get("visual_md5") != vis.get("md5") or \
+            thumb.get("definition") != styles.thumbnail_digest():
+        out.append("the thumbnail is not from the current visual and frame; "
+                   "run tools/make_visuals.py --skip-visuals")
     point = state.get("point") or {}
     if point.get("cog_md5") != {k: (rasters.get(k) or {}).get("cog", {}).get("md5")
-                                for k in ("lcz_filter", "lcz", "probability")}:
-        out.append("the point sample is not from the current COGs; run tools/make_visuals.py")
+                                for k in ("lcz_filter", "lcz", "probability")} or \
+            point.get("point") != list(styles.POINT[:2]) or \
+            point.get("parquet_md5") != cp.get("md5"):
+        out.append("the point sample is not from the current COGs, point and class table; "
+                   "run tools/make_visuals.py --skip-visuals")
     return out
 
 
@@ -534,8 +549,8 @@ def collection_for(b: Build, thumb: Path) -> dict:
         "title": COLL_TITLE,
         "description": (
             "The global map of Local Climate Zones (LCZ) by Demuzere et al. (2022), version "
-            f"{b.rec['version']}: every land cell at about 100 m classed into one of the 17 zones "
-            "of Stewart and Oke (2012), ten built types (compact high-rise to heavy industry) "
+            f"{b.rec['version']}: land cells from {-b.bbox[1]:.0f} S to {b.bbox[3]:.0f} N at "
+            "about 100 m classed into one of the 17 zones of Stewart and Oke (2012), ten built types (compact high-rise to heavy industry) "
             f"and seven natural ones, for the nominal year {b.year}. One item holds the "
             "filtered map (recommended), the raw map and the class probability as Cloud "
             "Optimized GeoTIFFs copied from Zenodo, with the class dictionary "
@@ -687,13 +702,19 @@ LIMITATIONS = [
     "matters.",
     "- The map is \"representative for the nominal year of 2018\" (readme). Version 3 changed "
     "the canopy height input for remote areas such as islands; version 2 added Iceland.",
-    "- The grid runs from 170 W to 180 E and from 60 S to 80 N: the far west of the Aleutians, "
-    "Antarctica and the high Arctic are not mapped.",
     "- The colour table in the GeoTIFFs (used here) differs from the hex codes in the authors' "
     "readme table, which the readme calls the official scheme and says is embedded (for "
     "example LCZ 1 is `#8c0000` in the file and `#910613` in the readme). This catalog keeps "
     "the file's colours, which are also those of the LCZ Generator and the Earth Engine copy.",
 ]
+
+
+def extent_limitation(b: Build) -> str:
+    w, s, e, n = b.bbox
+    return (f"- The grid covers {w:.0f} to {e:.0f} degrees longitude and {s:.0f} to {n:.0f} "
+            f"degrees latitude. Not mapped: longitudes 180 W to {-w:.0f} W (Tonga, Samoa, the "
+            "Chatham Islands, eastern Chukotka and the central Aleutians), Antarctica, and land "
+            f"north of {n:.0f} N.")
 
 
 def collection_readme(b: Build) -> str:
@@ -705,8 +726,9 @@ def collection_readme(b: Build) -> str:
 A Local Climate Zone (LCZ) is a type of urban or rural landscape with a typical mix of
 buildings, paving, vegetation and materials, and so a typical local climate (Stewart and Oke,
 2012, [{b.defn['typology']['doi']}](https://doi.org/{b.defn['typology']['doi']})). This map by
-Demuzere et al. ([2022]({b.paper_url})) assigns every land cell of the world, at
-{b.resolution:.6f} degrees (about 100 m), to one of the 17 zones: ten built (LCZ 1 to 10) and
+Demuzere et al. ([2022]({b.paper_url})) assigns every land cell between {b.bbox[1]:.0f} and
+{b.bbox[3]:.0f} degrees latitude (see the limitations for gaps), at {b.resolution:.6f} degrees
+(about 100 m), to one of the 17 zones: ten built (LCZ 1 to 10) and
 seven natural (LCZ A to G, stored as 11 to 17). Each zone comes with generic urban canopy
 parameters, which is what makes the map useful for urban heat studies and to set up climate
 models. It was made by the Bochum Urban Climate Lab at Ruhr University Bochum and is
@@ -756,7 +778,7 @@ The three values at one point, and the class name:
 
 ## Known limitations
 
-{chr(10).join(LIMITATIONS)}
+{chr(10).join(LIMITATIONS + [extent_limitation(b)])}
 
 ## License
 
@@ -865,8 +887,8 @@ def root_readme(b: Build) -> str:
 {nav_line('catalog.json')}
 
 Which parts of a city are compact high-rise, which are open low-rise, and where do the
-natural surfaces begin? The global map of Local Climate Zones answers that for every land
-cell of the world at about 100 m, with the 17-zone typology of Stewart and Oke (2012). Urban
+natural surfaces begin? The global map of Local Climate Zones answers that for the land
+between {-b.bbox[1]:.0f} S and {b.bbox[3]:.0f} N at about 100 m, with the 17-zone typology of Stewart and Oke (2012). Urban
 climate researchers use it to study urban heat, and modellers to give cities their canopy
 parameters. Demuzere, Bechtel and co-authors at the Bochum Urban Climate Lab, Ruhr University
 Bochum, made it ([Earth System Science Data, 2022]({b.paper_url})) and publish it on

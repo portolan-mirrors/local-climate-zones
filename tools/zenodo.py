@@ -30,6 +30,11 @@ def load_def() -> dict:
     return json.loads(DEF_FILE.read_text())
 
 
+def item_id(defn: dict | None = None) -> str:
+    """The item id, from the version label: lcz-v3 for version 3."""
+    return f"lcz-{(defn or load_def())['record']['version_label']}"
+
+
 def file_url(record_id: str, name: str) -> str:
     """The API content link: Zenodo answers it with CORS headers."""
     return f"{API}/{record_id}/files/{name}/content"
