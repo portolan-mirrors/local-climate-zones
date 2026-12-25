@@ -789,6 +789,21 @@ The three values at one point, and the class name:
 - The item's `renders` draw the 100 m data COGs with the same colours.
 - `overview` is a zoom 6 RGBA picture of the whole filtered map.
 
+## Use and limits
+
+- Uses the sources name: the readme says the LCZ typology was "originally designed as a new
+  framework for urban heat island studies", and the paper presents the map as input for
+  climate model development (each zone has generic urban canopy parameters) and for
+  evidence-based urban planning.
+- Not suited to: decisions about single buildings or parcels (a cell is about 100 m and
+  holds the zone of its surroundings); describing natural ecosystems (seven broad natural
+  classes; the readme advises another land cover product); measuring change, since the map is
+  one snapshot for the nominal year {b.year}.
+- Uncertainty as data: `probability` gives, per cell, the share of the 50 models that chose
+  the raw class. Its mean is {b.rasters['probability']['cog']['header']['statistics']['STATISTICS_MEAN']:.1f}%
+  over mapped cells. Mask cells below a threshold that suits the use before you rely on the
+  least accurate classes (LCZ 1, 4, 5, 7 and 10, below).
+
 ## Known limitations
 
 {chr(10).join(LIMITATIONS + [extent_limitation(b)])}

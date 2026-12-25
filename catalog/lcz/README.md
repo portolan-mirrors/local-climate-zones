@@ -107,6 +107,21 @@ The same hrefs are in the item JSON (https://data.source.coop/portolan-mirrors/l
 - The item's `renders` draw the 100 m data COGs with the same colours.
 - `overview` is a zoom 6 RGBA picture of the whole filtered map.
 
+## Use and limits
+
+- Uses the sources name: the readme says the LCZ typology was "originally designed as a new
+  framework for urban heat island studies", and the paper presents the map as input for
+  climate model development (each zone has generic urban canopy parameters) and for
+  evidence-based urban planning.
+- Not suited to: decisions about single buildings or parcels (a cell is about 100 m and
+  holds the zone of its surroundings); describing natural ecosystems (seven broad natural
+  classes; the readme advises another land cover product); measuring change, since the map is
+  one snapshot for the nominal year 2018.
+- Uncertainty as data: `probability` gives, per cell, the share of the 50 models that chose
+  the raw class. Its mean is 82.2%
+  over mapped cells. Mask cells below a threshold that suits the use before you rely on the
+  least accurate classes (LCZ 1, 4, 5, 7 and 10, below).
+
 ## Known limitations
 
 - The map is the product of crowd-sourced training areas and random forest models, and the readme says it "will naturally contain some errors". The paper reports overall accuracy scores above 70 % for all its OA metrics from bootstrap cross-validation, about 95 % for built versus natural, and class-wise scores for the built zones from 50 % (LCZ 1, compact high-rise) to 78 % (LCZ 6, open low-rise); LCZ 1, 4, 5, 7 and 10 are the least accurate. These figures describe the paper's version 1; the record gives no separate accuracy for version 3.
