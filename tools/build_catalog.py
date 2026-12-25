@@ -186,7 +186,7 @@ def state_problems(state) -> list[str]:
     cp = state.get("classes_parquet") or {}
     if cp.get("definition") != styles.classes_digest() or cp.get("sources") != {
             k: (rasters.get(k) or {}).get("cog", {}).get("md5") for k in ("lcz_filter", "lcz")}:
-        out.append("classes.parquet is missing or stale; run tools/convert.py")
+        out.append("classes.parquet is missing or stale; run tools/convert.py --classes-only")
     ov = state.get("overview") or {}
     if ov.get("source_md5") != (rasters.get("lcz_filter") or {}).get("cog", {}).get("md5") or \
             ov.get("definition") != styles.definition_digest():

@@ -22,6 +22,7 @@ For each raster in ``tools/lcz.json`` it:
 
     python tools/convert.py                        # every raster
     python tools/convert.py --only lcz_filter      # one
+    python tools/convert.py --classes-only         # classes.parquet from the recorded counts
     python tools/convert.py --src ~/lcz-src        # where the downloads are kept
 
 The COGs go to ``data_dir`` (catalog.publish.yaml), laid out as published:
@@ -274,10 +275,19 @@ def copy_extra(spec: dict, rec: dict, src_dir: Path, out_dir: Path) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--only", action="append", help="a raster key from tools/lcz.json")
+    ap.add_argument("--classes-only", action="store_true",
+                    help="rewrite classes.parquet from the recorded counts, convert nothing")
     ap.add_argument("--src", default=str(ROOT.parent / "local-climate-zones-work" / "src"),
                     help="where the Zenodo downloads are kept")
     args = ap.parse_args()
     defn = zenodo.load_def()
+    major = defn["record"]["version"].split(".")[0]
+    if defn["record"]["version_label"] != f"v{major}":
+        raise SystemExit(f"tools/lcz.json: version_label {defn['record']['version_label']!r} "
+                         f"does not match version {defn['record']['version']}")
+    if args.classes_only:
+        write_classes(defn, data_dir())
+        return 0
     rec = zenodo.record(defn["record"]["id"])
     want = (defn["record"]["version"], defn["record"]["doi"], defn["record"]["concept_doi"],
             "cc-by-4.0")
@@ -295,15 +305,22 @@ def main() -> int:
         result = convert_one(spec, rec, src_dir, out_dir)
         update_state("rasters", spec["key"], result)
         print(f"{spec['key']}: {result['cog']['size'] / 1e9:.2f} GB, lossless", flush=True)
-    state = load_state()
-    rasters = state.get("rasters", {})
-    if "lcz_filter" in rasters and "lcz" in rasters:
-        counts = {k: rasters[k]["counts"] for k in ("lcz_filter", "lcz")}
-        md5s = {k: rasters[k]["cog"] for k in ("lcz_filter", "lcz")}
-        update_state("classes_parquet", None,
-                     classes_table(defn, counts, md5s, out_dir / ITEM_DIR / "classes.parquet"))
-        print("classes.parquet written", flush=True)
+    if {"lcz_filter", "lcz"} <= set(load_state().get("rasters", {})):
+        write_classes(defn, out_dir)
     return 0
+
+
+def write_classes(defn: dict, out_dir: Path) -> None:
+    """classes.parquet from the counts recorded for the two class maps."""
+    rasters = load_state().get("rasters", {})
+    missing = {"lcz_filter", "lcz"} - set(rasters)
+    if missing:
+        raise SystemExit(f"{sorted(missing)} not converted; run tools/convert.py first")
+    counts = {k: rasters[k]["counts"] for k in ("lcz_filter", "lcz")}
+    md5s = {k: rasters[k]["cog"] for k in ("lcz_filter", "lcz")}
+    update_state("classes_parquet", None,
+                 classes_table(defn, counts, md5s, out_dir / ITEM_DIR / "classes.parquet"))
+    print("classes.parquet written", flush=True)
 
 
 if __name__ == "__main__":

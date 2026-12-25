@@ -35,8 +35,11 @@ on:
 permissions:
   contents: read
 
+# Its own group: a queued sync must never displace a pending publish run
+# (GitHub keeps one pending run per group). The detect job writes only
+# sync/check.json, which publish.yml never uploads.
 concurrency:
-  group: catalog-write
+  group: catalog-sync
   cancel-in-progress: false
 
 jobs:
