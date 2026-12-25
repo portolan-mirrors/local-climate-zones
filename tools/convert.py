@@ -56,7 +56,8 @@ STATE_FILE = ROOT / "work" / "state" / "state.json"
 ITEM_DIR = f"lcz/{zenodo.item_id()}"
 STRIPE = 512
 # Each comparison worker holds two 512-row stripes (about 200 MB each), their
-# equality mask and a 256 MB GDAL cache: about 1 GB. 16 workers at 1,024 rows
+# equality mask, a 32-row int64 count buffer (100 MB) and a 256 MB GDAL
+# cache: about 1 GB. 16 workers at 1,024 rows
 # were killed by a 40 GB memory limit.
 VERIFY_WORKERS = min(int(os.environ.get("LCZ_WORKERS", "16")), 12)
 WORKERS = int(os.environ.get("LCZ_WORKERS", "16"))
@@ -154,7 +155,11 @@ def _stripe(args: tuple[str, str, int, int]) -> tuple[int, bool, list[int]]:
         w = Window(0, row, a.width, height)
         x, y = a.read(1, window=w), b.read(1, window=w)
     same = x.shape == y.shape and bool(np.array_equal(x, y))
-    return row, same, np.bincount(y.ravel(), minlength=256).tolist()
+    # np.bincount casts to int64: count 32 rows at a time to keep that small.
+    counts = np.zeros(256, np.int64)
+    for r in range(0, y.shape[0], 32):
+        counts += np.bincount(y[r:r + 32].ravel(), minlength=256)
+    return row, same, counts.tolist()
 
 
 def verify(src: Path, cog: Path) -> list[int]:
