@@ -50,6 +50,14 @@ print(dict(zip(values.tolist(), counts.tolist())))
   latitude, or reproject, before you sum them.
 - The visual COGs are pictures on a Web Mercator grid; read values from the data COGs.
 
+## Provenance
+
+The three COGs are the authors' `lcz_filter_v3.tif`, `lcz_v3.tif` and
+`lcz_probability_v3.tif` from Zenodo record [8419340](https://zenodo.org/records/8419340), checked against
+Zenodo's MD5s and copied cell for cell (every 512-row
+stripe compared); the item's `source-*` assets link the originals. `tools/convert.py` and
+`tools/make_visuals.py` in the [source repository](https://github.com/portolan-mirrors/local-climate-zones) did the work.
+
 ## Related
 
 The [ESA WorldCover](https://data.source.coop/portolan-mirrors/esa-worldcover/catalog.json)

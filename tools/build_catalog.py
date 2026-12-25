@@ -462,6 +462,7 @@ def style_for(b: Build, key: str) -> dict:
         "version": 8,
         "name": spec["title"],
         "metadata": {
+            "description": STYLE_ABOUT[spec["kind"]],
             "portolan:description": (
                 f"{spec['title']}, {what}, from the item's Web Mercator visual COG: its internal "
                 f"overviews at small scales and its zoom {v['zoom']} cells (about 100 m) when "
@@ -488,6 +489,13 @@ def style_for(b: Build, key: str) -> dict:
              "paint": {"raster-resampling": "nearest", "raster-opacity": 0.85}},
         ],
     }
+
+
+STYLE_ABOUT = {
+    "class": "The LCZ classes in the authors' colours, over a light basemap.",
+    "probability": "How sure the 50 models were of the raw class, purple (low) to yellow "
+                   "(100 %), over a light basemap.",
+}
 
 
 def overview_asset(b: Build) -> dict:
@@ -742,9 +750,8 @@ buildings, paving, vegetation and materials, and so a typical local climate (Ste
 Demuzere et al. ([2022]({b.paper_url})) assigns every land cell between {lat(b.bbox[1])} and
 {lat(b.bbox[3])} (see the limitations for gaps), at {b.resolution:.6f} degrees
 (about 100 m), to one of the 17 zones: ten built (LCZ 1 to 10) and
-seven natural (LCZ A to G, stored as 11 to 17). Each zone comes with generic urban canopy
-parameters, which is what makes the map useful for urban heat studies and to set up climate
-models. It was made by the Bochum Urban Climate Lab at Ruhr University Bochum and is
+seven natural (LCZ A to G, stored as 11 to 17). The readme notes that each built zone is
+associated with generic values of the urban canopy parameters that atmospheric models need. It was made by the Bochum Urban Climate Lab at Ruhr University Bochum and is
 published on [Zenodo]({b.record_url}) as version {b.rec['version']}
 ({b.rec['publication_date']}). Built cells are {built_share(b)} of the mapped cells of the
 filtered map. See the [agent guide](AGENTS.md) for recipes.
@@ -870,6 +877,14 @@ print(dict(zip(values.tolist(), counts.tolist())))
   latitude, or reproject, before you sum them.
 - The visual COGs are pictures on a Web Mercator grid; read values from the data COGs.
 
+## Provenance
+
+The three COGs are the authors' `{FILES['lcz_filter']}`, `{FILES['lcz']}` and
+`{FILES['probability']}` from Zenodo record [{b.rec['id']}]({b.record_url}), checked against
+Zenodo's MD5s and copied cell for cell (every {b.rasters['lcz_filter']['stripe_rows']}-row
+stripe compared); the item's `source-*` assets link the originals. `tools/convert.py` and
+`tools/make_visuals.py` in the [source repository]({REPO}) did the work.
+
 ## Related
 
 The [ESA WorldCover](https://data.source.coop/portolan-mirrors/esa-worldcover/catalog.json)
@@ -917,16 +932,17 @@ def root_readme(b: Build) -> str:
 
 Which parts of a city are compact high-rise, which are open low-rise, and where do the
 natural surfaces begin? The global map of Local Climate Zones answers that for the land
-between {-b.bbox[1]:.0f} S and {b.bbox[3]:.0f} N at about 100 m, with the 17-zone typology of Stewart and Oke (2012). Urban
-climate researchers use it to study urban heat, and modellers to give cities their canopy
-parameters. Demuzere, Bechtel and co-authors at the Bochum Urban Climate Lab, Ruhr University
+between {-b.bbox[1]:.0f} S and {b.bbox[3]:.0f} N at about 100 m, with the 17-zone typology of Stewart and Oke (2012).
+The authors' readme says the typology was designed for urban heat island studies, and the
+[paper]({b.paper_url}) presents the map as input for climate models and urban planning (see
+the collection's [Use and limits](lcz/README.md#use-and-limits)). Demuzere, Bechtel and co-authors at the Bochum Urban Climate Lab, Ruhr University
 Bochum, made it ([Earth System Science Data, 2022]({b.paper_url})) and publish it on
 [Zenodo]({b.record_url}).
 
 This catalog mirrors version {b.rec['version']} ({b.rec['publication_date']}): the filtered
 map, the raw map and the class probability, copied from Zenodo's GeoTIFFs to Cloud Optimized
-GeoTIFFs, so a reader can sample a point or a city window over HTTP without the 12 GB
-download.
+GeoTIFFs, so a reader can sample a point or a city window over HTTP without the
+{gb(sum(f['size'] for f in b.rec['files'].values()))} download.
 
 | Collection | Docs |
 |---|---|

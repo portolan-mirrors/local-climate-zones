@@ -639,8 +639,8 @@
       ],
       "title": "Local Climate Zones, filtered (recommended)",
       "description": "MapLibre style over the item's visual-lcz_filter COG.",
-      "file:size": 3092,
-      "file:checksum": "d501100b2d76bec9f32bc4c73d984a37af0f0a"
+      "file:size": 3177,
+      "file:checksum": "d50110ece868031b09a66d120b86ad27ab9518"
     },
     "style-lcz": {
       "href": "./styles/lcz.json",
@@ -650,8 +650,8 @@
       ],
       "title": "Local Climate Zones, raw",
       "description": "MapLibre style over the item's visual-lcz COG.",
-      "file:size": 3047,
-      "file:checksum": "d501108f7989b0dfc34a3b8c24a8e6cb1be4bf"
+      "file:size": 3132,
+      "file:checksum": "d50110f6d472493143377b6bb6bf6ee7f64c5f"
     },
     "style-probability": {
       "href": "./styles/probability.json",
@@ -661,8 +661,8 @@
       ],
       "title": "LCZ class probability (%)",
       "description": "MapLibre style over the item's visual-probability COG.",
-      "file:size": 1729,
-      "file:checksum": "d50110a511ffa2d1f2bbe1297bfedadfd5d6f0"
+      "file:size": 1851,
+      "file:checksum": "d501103b2e21f21ccbbf75427fb4e60c1dd0f9"
     }
   }
 }

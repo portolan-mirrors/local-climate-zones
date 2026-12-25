@@ -8,9 +8,8 @@ buildings, paving, vegetation and materials, and so a typical local climate (Ste
 Demuzere et al. ([2022](https://doi.org/10.5194/essd-14-3835-2022)) assigns every land cell between 60 S and
 80 N (see the limitations for gaps), at 0.000898 degrees
 (about 100 m), to one of the 17 zones: ten built (LCZ 1 to 10) and
-seven natural (LCZ A to G, stored as 11 to 17). Each zone comes with generic urban canopy
-parameters, which is what makes the map useful for urban heat studies and to set up climate
-models. It was made by the Bochum Urban Climate Lab at Ruhr University Bochum and is
+seven natural (LCZ A to G, stored as 11 to 17). The readme notes that each built zone is
+associated with generic values of the urban canopy parameters that atmospheric models need. It was made by the Bochum Urban Climate Lab at Ruhr University Bochum and is
 published on [Zenodo](https://zenodo.org/records/8419340) as version 3.0.0
 (2023-10-08). Built cells are 2.82% of the mapped cells of the
 filtered map. See the [agent guide](AGENTS.md) for recipes.

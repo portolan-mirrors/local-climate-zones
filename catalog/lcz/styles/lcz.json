@@ -2,6 +2,7 @@
   "version": 8,
   "name": "Local Climate Zones, raw",
   "metadata": {
+    "description": "The LCZ classes in the authors' colours, over a light basemap.",
     "portolan:description": "Local Climate Zones, raw, in the authors' LCZ colours, from the item's Web Mercator visual COG: its internal overviews at small scales and its zoom 10 cells (about 100 m) when zoomed in. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
     "portolan:legend": [
       {
