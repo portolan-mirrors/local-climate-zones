@@ -6,7 +6,8 @@ Which parts of a city are compact high-rise, which are open low-rise, and where 
 natural surfaces begin? The global map of Local Climate Zones answers that for the land
 between 60 S and 80 N at about 100 m, with the 17-zone typology of Stewart and Oke (2012).
 The authors' readme says the typology was designed for urban heat island studies, and the
-[paper](https://doi.org/10.5194/essd-14-3835-2022) presents the map as input for climate models and urban planning (see
+[paper](https://doi.org/10.5194/essd-14-3835-2022) presents the map as input for climate model development and climate-sensitive urban
+planning (see
 the collection's [Use and limits](lcz/README.md#use-and-limits)). Demuzere, Bechtel and co-authors at the Bochum Urban Climate Lab, Ruhr University
 Bochum, made it ([Earth System Science Data, 2022](https://doi.org/10.5194/essd-14-3835-2022)) and publish it on
 [Zenodo](https://zenodo.org/records/8419340).

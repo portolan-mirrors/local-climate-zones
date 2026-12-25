@@ -750,7 +750,7 @@ buildings, paving, vegetation and materials, and so a typical local climate (Ste
 Demuzere et al. ([2022]({b.paper_url})) assigns every land cell between {lat(b.bbox[1])} and
 {lat(b.bbox[3])} (see the limitations for gaps), at {b.resolution:.6f} degrees
 (about 100 m), to one of the 17 zones: ten built (LCZ 1 to 10) and
-seven natural (LCZ A to G, stored as 11 to 17). The readme notes that each built zone is
+seven natural (LCZ A to G, stored as 11 to 17). The readme notes that each LCZ type is
 associated with generic values of the urban canopy parameters that atmospheric models need. It was made by the Bochum Urban Climate Lab at Ruhr University Bochum and is
 published on [Zenodo]({b.record_url}) as version {b.rec['version']}
 ({b.rec['publication_date']}). Built cells are {built_share(b)} of the mapped cells of the
@@ -934,7 +934,8 @@ Which parts of a city are compact high-rise, which are open low-rise, and where 
 natural surfaces begin? The global map of Local Climate Zones answers that for the land
 between {-b.bbox[1]:.0f} S and {b.bbox[3]:.0f} N at about 100 m, with the 17-zone typology of Stewart and Oke (2012).
 The authors' readme says the typology was designed for urban heat island studies, and the
-[paper]({b.paper_url}) presents the map as input for climate models and urban planning (see
+[paper]({b.paper_url}) presents the map as input for climate model development and climate-sensitive urban
+planning (see
 the collection's [Use and limits](lcz/README.md#use-and-limits)). Demuzere, Bechtel and co-authors at the Bochum Urban Climate Lab, Ruhr University
 Bochum, made it ([Earth System Science Data, 2022]({b.paper_url})) and publish it on
 [Zenodo]({b.record_url}).
